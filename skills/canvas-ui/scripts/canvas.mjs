@@ -50,6 +50,53 @@ for (let i = 0; i < argv.length; i++) {
 }
 function die(m) { console.error(m); process.exit(2); }
 
+// Runs inside each candidate: applies token values sent by the canvas, and reports and follows scrolling.
+const BRIDGE = `(() => {
+  let quiet = 0;
+  addEventListener("message", (e) => {
+    const m = e.source === parent && e.data && e.data.canvasUi;
+    if (!m) return;
+    if ("vars" in m) {
+      document.getElementById("canvas-tune")?.remove();
+      if (m.vars) {
+        const st = document.createElement("style");
+        st.id = "canvas-tune";
+        st.textContent = ":root{" + Object.entries(m.vars).map(([k, v]) => k + ":" + v + " !important").join(";") + "}";
+        document.documentElement.append(st);
+      }
+    }
+    if (typeof m.scroll === "number") { const s = document.scrollingElement; quiet = Date.now() + 120; s.scrollTop = m.scroll * (s.scrollHeight - s.clientHeight); }
+  });
+  addEventListener("scroll", () => {
+    if (Date.now() < quiet) return;
+    const s = document.scrollingElement;
+    parent.postMessage({ canvasUi: { scrolled: s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight) } }, "*");
+  }, { passive: true });
+})();`;
+
+const MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", avif: "image/avif", gif: "image/gif", svg: "image/svg+xml", woff2: "font/woff2", woff: "font/woff", ttf: "font/ttf", otf: "font/otf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg" };
+function pack(html, dir, missing) {
+  const local = (ref, from) => {
+    if (!ref || /^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(ref)) return null;
+    const file = resolve(from, decodeURIComponent(ref.replace(/[?#].*$/, "")));
+    if (existsSync(file) && statSync(file).isFile()) return file;
+    missing(ref); return null;
+  };
+  const data = (ref, from) => {
+    const file = local(ref, from), type = file && MIME[extname(file).slice(1).toLowerCase()];
+    return type ? `data:${type};base64,${readFileSync(file).toString("base64")}` : null;
+  };
+  const css = (text, from) => text
+    .replace(/@import\s+(?:url\()?["']?([^"')]+)["']?\)?\s*;/g, (m, ref) => { const f = local(ref, from); return f ? css(readFileSync(f, "utf8"), dirname(f)) : m; })
+    .replace(/url\(\s*["']?([^"')]+)["']?\s*\)/g, (m, ref) => { const d = data(ref, from); return d ? `url("${d}")` : m; });
+  const attr = (tag, name) => tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"))?.slice(1).find((v) => v !== undefined);
+  return html
+    .replace(/<link\b[^>]*>/gi, (m) => { const f = /stylesheet/i.test(attr(m, "rel") || "") && local(attr(m, "href"), dir); return f ? `<style>${css(readFileSync(f, "utf8"), dirname(f)).replace(/<\/style/gi, "<\\/style")}</style>` : m; })
+    .replace(/<script\b([^>]*)><\/script>/gi, (m, attrs) => { const f = local(attr(m, "src"), dir); return f ? `<script${attrs.replace(/\ssrc\s*=\s*("[^"]*"|'[^']*')/i, "")}>${readFileSync(f, "utf8").replace(/<\/script/gi, "<\\/script")}</script>` : m; })
+    .replace(/<style\b([^>]*)>([\s\S]*?)<\/style>/gi, (m, attrs, text) => `<style${attrs}>${css(text, dir)}</style>`)
+    .replace(/(<(?:img|source|video|audio)\b[^>]*?\s(?:src|poster)\s*=\s*)(["'])([^"']+)\2/gi, (m, pre, q, ref) => { const d = data(ref, dir); return d ? pre + q + d + q : m; });
+}
+
 // ---- collect candidates ----
 let manifest = { candidates: [] }, baseDir;
 const problems = [];
@@ -103,13 +150,10 @@ const candidates = manifest.candidates.map((raw, i) => {
     if (!existsSync(p)) { problems.push(`${tag}: ${c.source} not found`); return null; }
     let html = readFileSync(p, "utf8");
     out.name ||= (html.match(/<title>([^<]*)<\/title>/i)?.[1] || basename(p, ".html")).trim();
-    // srcdoc keeps frames same-origin with the canvas (sync scroll, live Tune) and inherits the canvas's base URL.
-    // A relative <base> (only when the candidate lives elsewhere) keeps its assets working over file:// and http alike.
-    const relDir = relative(dirname(outPath), dirname(p)).split("\\").join("/");
-    if (relDir) {
-      const base = `<base href="${relDir}/">`;
-      html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + base) : base + html;
-    }
+    // Each page runs sandboxed, so it can't load files from disk. Pack its local files in; the canvas is then one file.
+    html = pack(html, dirname(p), (missing) => problems.push(`${tag}: couldn't pack ${missing}`));
+    const head = `<script>${BRIDGE}</script>`;
+    html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + head) : html.replace(/^(\s*<!doctype[^>]*>)?/i, (m) => m + head);
     out.html = html;
     out.open = relative(dirname(outPath), p).split("\\").join("/");
     if (!direction) problems.push(`${tag}: no direction card (${basename(p, ".html")}.direction.json) — the canvas will show no palette, dials or Tune`);
@@ -121,6 +165,7 @@ const candidates = manifest.candidates.map((raw, i) => {
     out.name ||= basename(p, extname(p));
   } else {
     if (!c.url) { problems.push(`${tag}: kind "url" needs a url`); return null; }
+    if (!/^https?:\/\//i.test(c.url)) { problems.push(`${tag}: only http and https addresses can be embedded, not ${c.url}`); return null; }
     out.url = c.url; out.open = c.url;
     out.name ||= c.url.replace(/^https?:\/\//, "");
   }
@@ -172,7 +217,7 @@ if (opt.serve !== undefined) {
     const path = resolve(root, "." + decodeURIComponent(new URL(req.url, "http://x").pathname));
     const file = path === root || path === root + "/" ? outPath : path;
     if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); return res.end("Not found"); }
-    res.writeHead(200, { "content-type": types[extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
+    res.writeHead(200, { "content-type": types[extname(file).toLowerCase()] || "application/octet-stream", "cache-control": "no-store", "access-control-allow-origin": "null" });
     res.end(readFileSync(file));
   });
   server.listen(opt.serve, "127.0.0.1", () => console.log(`  serving http://127.0.0.1:${server.address().port}/${basename(outPath)}  (Ctrl+C to stop)`));

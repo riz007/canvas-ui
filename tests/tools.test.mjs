@@ -47,8 +47,8 @@ test("canvas.mjs embeds candidates, direction data and the token engine", () => 
   assert.equal(data.candidates[1].name, "Night Exterior");
   assert.ok(data.candidates[0].direction.tone);
   assert.ok(
-    data.candidates.every((c) => c.html && !/<base /.test(c.html)),
-    "same-folder candidates need no <base>",
+    data.candidates.every((c) => c.html && !/<link[^>]+tokens\.css|<script src="content/.test(c.html)),
+    "local files are packed in, since sandboxed pages can't load them",
   );
   assert.match(html, /function buildTokens/);
   assert.doesNotMatch(html, /^export /m);
@@ -172,3 +172,33 @@ test("a card heading for a default look is flagged before anything is built", as
   assert.match(defaultLooks({ color: { bg: "#ffffff", accent: "#7c3aed" } })[0], /purple/);
   assert.deepEqual(defaultLooks(JSON.parse(readFileSync(join(ROOT, "skills/canvas-ui/templates/direction.json"), "utf8"))), []);
 });
+
+test(
+  "the canvas keeps designs away from its own page, and can still tune them",
+  { skip: !chrome && "no Chrome found", timeout: 60000 },
+  async () => {
+    const dir = round();
+    writeFileSync(join(dir, "a.html"), `<!doctype html><html><head><title>A</title><link rel="stylesheet" href="a.tokens.css"></head><body style="background:var(--accent)"><script>
+      let r = "reached"; try { parent.document.title; } catch { r = "blocked"; }
+      setInterval(() => parent.postMessage({ test: r, bg: getComputedStyle(document.body).backgroundColor }, "*"), 50);</script></body></html>`);
+    node("canvas.mjs", [dir]);
+    const { launch } = await import("../skills/canvas-ui/scripts/lib/chrome.mjs");
+    const { pathToFileURL } = await import("node:url");
+    const browser = await launch();
+    try {
+      const page = await browser.newPage();
+      await page.viewport(1440, 900);
+      await page.goto(pathToFileURL(join(dir, "canvas.html")).href);
+      await page.eval(`addEventListener("message", (e) => { if (e.data.test) window.__got = e.data; }); document.querySelector(".card .stage").click()`);
+      await new Promise((r) => setTimeout(r, 900));
+      const before = await page.eval("window.__got");
+      assert.equal(before.test, "blocked");
+      await page.eval(`(() => { const c = document.querySelector(".tune [data-color=accent]"); c.value = "#1f7a5c"; c.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await new Promise((r) => setTimeout(r, 400));
+      assert.equal((await page.eval("window.__got")).bg, "rgb(31, 122, 92)");
+      assert.notEqual(before.bg, "rgb(31, 122, 92)");
+    } finally {
+      await browser.close();
+    }
+  },
+);

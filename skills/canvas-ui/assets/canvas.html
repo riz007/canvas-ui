@@ -837,13 +837,15 @@ html {
             el = document.createElement("iframe");
             el.title = c.name || `Candidate ${i + 1}`;
             el.setAttribute("loading", "eager");
+            // Candidates run in their own sandbox. They can't read this page or its saved notes;
+            // Tune and synced scrolling reach them through messages to the bridge canvas.mjs adds.
+            el.setAttribute("sandbox", c.kind === "url" ? "allow-scripts allow-forms allow-same-origin" : "allow-scripts allow-forms");
             if (c.kind === "url") el.src = c.url;
             else el.srcdoc = c.html;
             if (c.interactive) el.classList.add("live");
             el.addEventListener("load", () => {
               docs.set(el, i);
               applyTune(i, el);
-              hookScroll(el);
             });
           }
           el.className += ` frame ${extraClass}`;
@@ -867,35 +869,14 @@ html {
           entries.forEach((e) => fit(e.target)),
         );
 
-        let syncing = false;
-        function hookScroll(iframe) {
-          let d;
-          try {
-            d = iframe.contentDocument;
-          } catch {
-            return;
-          }
-          if (!d) return;
-          d.addEventListener(
-            "scroll",
-            () => {
-              if (!S.sync || syncing) return;
-              const se = d.scrollingElement,
-                frac =
-                  se.scrollTop / Math.max(1, se.scrollHeight - se.clientHeight);
-              syncing = true;
-              for (const other of docs.keys()) {
-                if (other === iframe || !other.isConnected) continue;
-                try {
-                  const o = other.contentDocument.scrollingElement;
-                  o.scrollTop = frac * (o.scrollHeight - o.clientHeight);
-                } catch {}
-              }
-              requestAnimationFrame(() => (syncing = false));
-            },
-            { passive: true },
-          );
-        }
+        const tell = (frame, message) => frame.contentWindow?.postMessage({ canvasUi: message }, "*");
+        addEventListener("message", (e) => {
+          const at = e.data?.canvasUi?.scrolled;
+          if (typeof at !== "number" || !S.sync) return;
+          const from = [...docs.keys()].find((f) => f.contentWindow === e.source);
+          if (!from) return;
+          for (const other of docs.keys()) if (other !== from && other.isConnected) tell(other, { scroll: at });
+        });
 
         // ---------- tune ----------
         function tunedDirection(i) {
@@ -916,31 +897,10 @@ html {
             : [...docs.keys()].filter(
                 (f) => docs.get(f) === i && f.isConnected,
               );
-          const t = S.tune[i];
-          for (const f of targets) {
-            let d;
-            try {
-              d = f.contentDocument;
-            } catch {
-              continue;
-            }
-            if (!d || !d.documentElement) continue;
-            let st = d.getElementById("canvas-tune");
-            if (!t) {
-              st?.remove();
-              continue;
-            }
-            const { vars } = buildTokens(tunedDirection(i));
-            if (!st) {
-              st = d.createElement("style");
-              st.id = "canvas-tune";
-            }
-            st.textContent = `:root{${Object.entries(vars)
-              .filter(([k]) => !k.startsWith("--font"))
-              .map(([k, v]) => `${k}:${v} !important`)
-              .join(";")}}`;
-            d.documentElement.appendChild(st);
-          }
+          const vars = S.tune[i]
+            ? Object.fromEntries(Object.entries(buildTokens(tunedDirection(i)).vars).filter(([k]) => !k.startsWith("--font")))
+            : null;
+          for (const f of targets) tell(f, { vars });
         }
         function tuneDiff(i) {
           const t = S.tune[i],

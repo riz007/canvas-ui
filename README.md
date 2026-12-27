@@ -81,7 +81,8 @@ The brief said visitors mostly want to know whether the waves suit a beginner on
 - The checks know patterns. They can tell you a page isn't broken or obviously default, not that it's good.
 - The probe can tell that a button did something, not that it did the right thing.
 - An agent that can't view images can follow the method but can't judge the result. It's told to say so.
-- Tested end to end in Claude Code. The skill installs correctly for Codex and Gemini CLI, but I haven't run a full design with either yet.
+- Tested end to end in Claude Code and Codex. It installs correctly for Gemini CLI, but I haven't run a full design there yet.
+- Codex runs in a sandbox that stops Chrome. The skill asks you to approve the two commands that need it. Say no and you still get a page, but one nobody has looked at.
 
 ## Working on it
 

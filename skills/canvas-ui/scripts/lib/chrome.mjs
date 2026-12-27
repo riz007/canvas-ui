@@ -30,22 +30,32 @@ export function findChrome() {
   throw new Error("No Chrome, Chromium, Edge or Brave found. Install one or set CHROME_PATH.");
 }
 
+// The agent's own sandbox stops Chrome from starting. Say so at once, in words an agent can act on.
+const BLOCKED = `Chrome was stopped before it could open, so nothing was checked yet.
+  If you are an agent in a sandbox (Codex, for example), do this next: run this same command again and request permission
+  to run it outside the sandbox (in Codex, escalated permissions). Asking is expected, and is part of the job.
+  Only if that request is refused, carry on without it and say plainly that the page was not seen or tested.
+  Don't switch the sandbox off or look for a way around it.`;
+
 export async function launch({ timeout = 20000 } = {}) {
   if (typeof WebSocket === "undefined") throw new Error("This Node has no global WebSocket. Use Node 22+, or run node --experimental-websocket.");
   const profile = mkdtempSync(join(tmpdir(), "canvas-ui-chrome-"));
   const proc = spawn(findChrome(), [
     "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
-    "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
+    "--no-first-run", "--use-mock-keychain", "--password-store=basic", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking",
     "--disable-component-update", "--disable-sync", "--hide-scrollbars", "--mute-audio",
-    "--force-color-profile=srgb", "--font-render-hinting=none", "--allow-file-access-from-files",
+    "--force-color-profile=srgb", "--font-render-hinting=none",
     // CI containers often can't create Chrome's sandbox; never disabled on a developer machine unless asked.
     ...(process.env.CI || process.env.CANVAS_UI_NO_SANDBOX ? ["--no-sandbox"] : []),
     "about:blank",
   ], { stdio: "ignore" });
 
+  let gone = false;
+  proc.once("exit", () => { gone = true; }); proc.once("error", () => { gone = true; });
   const portFile = join(profile, "DevToolsActivePort");
   const t0 = Date.now();
   while (!existsSync(portFile) || !readFileSync(portFile, "utf8").includes("\n")) {
+    if (gone) { rmSync(profile, { recursive: true, force: true }); throw new Error(BLOCKED); }
     if (Date.now() - t0 > timeout) { proc.kill("SIGKILL"); throw new Error("Chrome did not start in time."); }
     await new Promise((r) => setTimeout(r, 50));
   }

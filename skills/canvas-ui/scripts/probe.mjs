@@ -25,7 +25,7 @@ Options:
   --json          Print the report as JSON
 
 While it clicks, every request that could change data (POST, PUT, PATCH, DELETE) is blocked, and
-controls named like "Delete" or "Pay" are skipped. Exit code 1 means there is something to fix.
+controls named like "Delete" or "Pay" are skipped. Exit code 1 means there is something to fix, 3 means the browser could not start.
 `;
 const argv = process.argv.slice(2);
 const die = (m) => { console.error(`probe: ${m}`); process.exit(2); };
@@ -61,7 +61,7 @@ const add = (rule, example) => {
 const outDir = resolve(opt.out); mkdirSync(outDir, { recursive: true });
 const stem = `${basename(remote ? new URL(url).pathname : path, extname(path)).replace(/[^\w-]+/g, "-") || "index"}-${opt.size}`;
 
-const browser = await launch();
+const browser = await launch().catch((e) => { console.error(`probe: not run. ${e.message}`); process.exit(3); });
 let errors = [], stops = [];
 try {
   await Promise.all([keyboardAndNames(), reducedMotion(), clicking ? clicks() : null]);

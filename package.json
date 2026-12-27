@@ -1,6 +1,6 @@
 {
   "name": "canvas-ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A design skill for AI coding agents: three real directions, a live comparison canvas, and checks that catch pages that look or behave generated.",
   "type": "module",
   "license": "MIT",

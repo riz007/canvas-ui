@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -12,8 +12,9 @@ let chrome = true;
 try { findChrome(); } catch { chrome = false; }
 
 const probe = (page, ...args) => new Promise((done) => {
+  const env = { ...process.env, ...(typeof args[0] === "object" ? args.shift() : {}) };
   const out = mkdtempSync(join(tmpdir(), "canvas-ui-probe-"));
-  const child = spawn(process.execPath, [join(HERE, "../skills/canvas-ui/scripts/probe.mjs"), join(HERE, "fixtures", page), "--json", "--out", out, ...args]);
+  const child = spawn(process.execPath, [join(HERE, "../skills/canvas-ui/scripts/probe.mjs"), join(HERE, "fixtures", page), "--json", "--out", out, ...args], { env });
   let text = "", err = "";
   child.stdout.on("data", (d) => (text += d));
   child.stderr.on("data", (d) => (err += d));
@@ -37,4 +38,14 @@ test("probe.mjs stays quiet on a page that works", opts, async () => {
   assert.deepEqual(report.findings, []);
   assert.equal(report.popups, 2);
   assert.equal(report.clicked, report.responded);
+});
+
+test("a browser that is stopped at launch is reported at once, with what to do", { timeout: 15000 }, async () => {
+  const fake = join(mkdtempSync(join(tmpdir(), "canvas-ui-fake-")), "chrome");
+  writeFileSync(fake, "#!/bin/sh\nexit 134\n", { mode: 0o755 });
+  const started = Date.now();
+  const { code, err } = await probe("working.html", { CHROME_PATH: fake });
+  assert.equal(code, 3);
+  assert.match(err, /request permission/);
+  assert.ok(Date.now() - started < 5000);
 });

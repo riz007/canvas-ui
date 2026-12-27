@@ -25,7 +25,8 @@ Without a manifest, every `*.html` in the folder is a candidate (except `canvas.
 - One self-contained first screen per direction at one viewport, default state only. It fills that viewport on purpose: if the bottom third is empty, the composition isn't finished.
 - `<link rel="stylesheet" href="a.tokens.css">` and use the variables (`--bg`, `--ink`, `--accent`, `--step-*`, `--space-*`, `--radius*` …) for everything themeable. That's what makes **Tune** work.
 - Structure and CSS are written separately per direction. Never generate three directions from one template with three themes — they'd share a skeleton by construction.
-- Relative assets work (the canvas inlines each page as `srcdoc`, which inherits the canvas's base URL).
+- Local stylesheets, scripts, images and fonts are packed into `canvas.html`, so it's one file you can send to someone. Files a script loads by itself (`fetch`, module imports) aren't: put that data in the page.
+- Each page runs in a sandbox without storage. Wrap any `localStorage` use in `try`.
 - Scripts may draw into `<canvas>`; read colors from the CSS variables at draw time. Note that Tune doesn't redraw canvases.
 
 ## manifest.json

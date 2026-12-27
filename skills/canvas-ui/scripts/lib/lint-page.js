@@ -216,7 +216,8 @@ export function lintPage(LABELS, keeps = {}, onFind) {
   }), 2);
   const bodyMono = texty.length && texty.filter((el) => isMono(getComputedStyle(el).fontFamily)).length / texty.length > 0.6;
   if (!bodyMono) flag("monoCostume", small.filter((el) => isMono(getComputedStyle(el).fontFamily) && !el.closest("code,pre,kbd,samp,output,time") && /[a-z]{3}/i.test(own(el)) && !/\d/.test(own(el))), 4);
-  flag("middleDots", texty.filter((el) => /\S\s[·•]\s\S/.test(own(el))), 3);
+  // Swapping the dot for a dash or a slash is the same habit; a dash inside a real sentence is not.
+  flag("middleDots", texty.filter((el) => /\S\s[·•]\s\S/.test(own(el)) || (own(el).length < 60 && /\S\s[—–|/]\s\S/.test(own(el)) && !/[.!?,;]/.test(own(el)))), 3);
   flag("arrowText", all.filter((el) => el.matches("a,button") && visible(el) && /[→↗➜›»]\s*$/.test(el.textContent.trim()) && el.textContent.trim().length > 3), 2);
   flag("numberedMarkers", texty.filter((el) => /^0\d[.\/)]?$/.test(own(el))), 3);
 
@@ -237,6 +238,21 @@ export function lintPage(LABELS, keeps = {}, onFind) {
   const cream = gr >= 236 && gr >= gg && gg > gb && gr - gb >= 4 && gr - gb <= 42;
   const display = heads.filter((h) => parseFloat(getComputedStyle(h).fontSize) >= 28)[0] || heads[0];
   if (cream && display && isSerif(getComputedStyle(display).fontFamily)) add("creamSerif", display, `on ${toHex(ground)}`);
+  else if (cream) add("creamGround", document.body, toHex(ground));
+  // The stock hero: a headline and buttons in one half, one big visual beside them in the other.
+  const h1 = heads.find((h) => h.tagName === "H1");
+  if (h1 && vw >= 900) {
+    const t = h1.getBoundingClientRect(), mid = vw / 2;
+    if (t.top < vh * 0.6 && t.left < mid && t.right < vw * 0.66) {
+      const beside = all.concat([...document.querySelectorAll("svg")]).find((el) => {
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        return r.left >= t.left + 80 && r.left > vw * 0.42 && r.width > vw * 0.22 && r.height > vh * 0.3 && r.height < vh * 0.95 && r.top < t.bottom && r.bottom > t.top && visible(el)
+          && (/^(IMG|svg|VIDEO|CANVAS|PICTURE)$/i.test(el.tagName) || s.backgroundImage !== "none" || (parse(s.backgroundColor)?.[3] > 0.5 && toHex(parse(s.backgroundColor)) !== toHex(ground)));
+      });
+      const acts = all.filter((el) => el.matches("a,button") && visible(el) && !el.closest("nav,header")).filter((el) => { const r = el.getBoundingClientRect(); return r.left < mid && r.top > t.bottom && r.top < vh; });
+      if (beside && acts.length >= 1 && acts.length <= 3) add("splitHero", h1, `beside ${desc(beside)}`);
+    }
+  }
   if (lum(ground) < 0.02) {
     const acid = all.find((el) => {
       if (!visible(el)) return false;

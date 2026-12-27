@@ -59,6 +59,8 @@ Things people can undo happen at once, with Undo for a few seconds. Ask for conf
 
 Never show a success that didn't happen. If there's no backend yet, leave the control out, or wire it to something real (local storage, a `mailto:` link, a downloaded file) and say so in the delivery notes. "You're on the list!" over a form that posts nowhere is a lie to the person who trusted it.
 
+Sample data is not a lie as long as you say so to the user in your notes. Tools, dashboards, lists and reports need enough of it to be used and judged.
+
 ## Keyboard and touch
 
 - Everything a mouse can do, a keyboard can. Enter and Space press, Escape closes, arrows move within one group, Tab moves between groups.

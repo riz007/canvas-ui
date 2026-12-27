@@ -84,7 +84,7 @@ function fromDir(dir) {
     return (m.candidates || []).map((c, i) => {
       const card = c.source && resolve(dir, c.direction || c.source.replace(/\.[^.]+$/, ".direction.json"));
       let name = c.name, kept;
-      if (card && existsSync(card)) try { const d = JSON.parse(readFileSync(card, "utf8")); name ||= d.name; kept = d.keeps; } catch {}
+      if (card && existsSync(card)) try { const d = JSON.parse(readFileSync(card, "utf8")); name ||= d.name; kept = d.keeps || {}; } catch {}
       const label = `${String(i + 1).padStart(2, "0")} ${name || c.source || c.url}`;
       if (c.kind === "url" || c.url) return { label, url: c.url, keeps: kept };
       const p = resolve(dir, c.source);
@@ -116,7 +116,7 @@ const outDir = resolve(opt.out);
 mkdirSync(outDir, { recursive: true });
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48) || "shot";
 
-const browser = await launch();
+const browser = await launch().catch((e) => { console.error(`shoot: not run. ${e.message}`); process.exit(3); });
 const report = [];
 const captures = []; // {label, file}
 try {
@@ -203,9 +203,15 @@ if (opt.squint) console.log(`squint ${rel(join(outDir, "squint.png"))}  — if t
 const fixes = report.flatMap((r) => (r.lint || []).filter((l) => l.level === "fix"));
 const tells = new Set(report.flatMap((r) => (r.lint || []).filter((l) => l.level === "tell").map((l) => l.label)));
 if (fixes.length || tells.size) console.log(`\nLint: ${fixes.length} must-fix finding(s); ${tells.size} AI-default tell(s). Fix every ✖. Remove each ◇, or keep it with --keep "rule=reason". Lint reads styles, not taste — still look at the images.`);
+const cardNear = jobs.some((j) => j.keeps) || [process.cwd(), ...targets.filter((t) => !/^https?:/.test(t)).map((t) => dirname(resolve(t.replace(/[?#].*$/, ""))))].some((d) => hasCard(d, 0));
+if (opt.lint && !cardNear && targets.some((t) => !/^https?:/.test(t))) console.log(`\n≈ No direction card found. If you are designing this page, stop and write one first (SKILL.md, step 1): a clean lint only means nothing is wrong, not that anything was decided.`);
 console.log(`report ${rel(join(outDir, "report.json"))}`);
 
 // ---------------- helpers ----------------
+function hasCard(dir, depth) {
+  if (depth > 4 || !existsSync(dir)) return false;
+  return readdirSync(dir, { withFileTypes: true }).some((e) => e.isFile() ? /direction\.json$/.test(e.name) : e.isDirectory() && (e.name === ".canvas-ui" || (depth > 0 && !e.name.startsWith("."))) && hasCard(join(dir, e.name), depth + 1));
+}
 async function runStep(page, cmd) {
   const [verb, ...rest] = cmd.split(/\s+/);
   const arg = rest.join(" ");

@@ -18,6 +18,8 @@ export const LINT_RULES = {
   overlap: ["check", "Text blocks overlap each other", "Usually a bug. A deliberate layered composition is fine."],
 
   creamSerif: ["tell", "Cream page with a serif display face", "The most common generated look right now. Take the ground color from the product, not from \"warm and premium\"."],
+  creamGround: ["tell", "Cream page", "The default \"warm\" ground. Take the color from the product instead: its material, its place, its packaging."],
+  splitHero: ["tell", "Text left, picture right, two buttons", "The default first screen. Lead with the thing people came for, at a size that shows it matters."],
   acidOnBlack: ["tell", "Near-black page with one acid accent", "The second most common. Say what the darkness is for, or change the ground."],
   aiGradient: ["tell", "Purple-blue gradient", "It says nothing about the product. Use one anchor hue."],
   gradientText: ["tell", "Gradient-filled text", "Decoration standing in for hierarchy. Use size, weight or a better face."],
@@ -27,7 +29,7 @@ export const LINT_RULES = {
   eyebrow: ["tell", "Small label sitting above a heading", "Delete it. The heading already introduces the section."],
   trackedCaps: ["tell", "Small labels in letter-spaced capitals", "Sentence case, no tracking, one step smaller than body."],
   monoCostume: ["tell", "Monospace used on labels that aren't code or figures", "Use the body face. Keep mono for code and columns of numbers."],
-  middleDots: ["tell", "Facts strung together with middle dots", "Give each fact a place: a column, a line, a real sentence."],
+  middleDots: ["tell", "Facts strung together with dots, dashes or slashes", "Give each fact a place: a column, a line, a real sentence. Swapping the dot for a dash changes nothing."],
   arrowText: ["tell", "Arrow glued to the end of link text", "Say where the link goes. The underline already says it is a link."],
   numberedMarkers: ["tell", "01 / 02 / 03 markers", "Only for things that happen in that order."],
   pulseDot: ["tell", "Small pulsing status dot", "Keep it only if it reports something live."],

@@ -96,7 +96,7 @@ const max = 60;
 document.getElementById("stock").innerHTML = stock.map((s) => `<div class="bean${s.days < 10 ? " low" : ""}"><span class="label">${s.coffee}</span><span class="days num">${s.days >= max ? max + "+ d" : s.days + " d"}${s.days < 10 ? ", reorder" : ""}</span><span class="bar"><b style="width:${Math.min(100, (s.days / max) * 100)}%"></b><s style="left:${(14 / max) * 100}%" title="Lead time 14 days"></s></span></div>`).join("");
 document.getElementById("shipday").textContent = RS.shipBy;
 document.getElementById("shipcount").textContent = `${RS.orders.filter((o) => o.due === "Thu").length} drops`;
-document.getElementById("ships").innerHTML = RS.orders.map((o) => `<div class="ship"><b>${o.who}</b><span>${o.due}</span><span>${o.items} — ${o.state}</span></div>`).join("");
+document.getElementById("ships").innerHTML = RS.orders.map((o) => `<div class="ship"><b>${o.who}</b><span>${o.due}</span><span>${o.items}, ${o.state}</span></div>`).join("");
 
 // Live curve: reference profile (faint) vs current roast (ink), first-crack line.
 const cv = document.getElementById("curve"), r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
