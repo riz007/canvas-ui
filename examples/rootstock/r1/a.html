@@ -22,7 +22,7 @@ header nav a[aria-current] { color: var(--ink); font-weight: 600; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; }
 .log { padding: var(--space-5) var(--space-6); border-right: 1px solid var(--line-strong); overflow: hidden; }
 .cols, .row { display: grid; grid-template-columns: 36px minmax(0, 1.6fr) 110px 70px 80px 90px 120px; align-items: center; column-gap: var(--space-4); }
-.cols { font: 500 var(--step-n2)/1 var(--font-mono); color: var(--ink-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink); }
+.cols { font: 500 var(--step-n1)/1 var(--font-body); color: var(--ink-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--ink); }
 .row { min-height: 52px; border-bottom: 1px solid var(--line); }
 .row .coffee { font-weight: 600; }
 .row .origin { color: var(--ink-2); font-size: var(--step-n1); }
@@ -54,7 +54,7 @@ aside h2 small { font: 400 var(--step-n1) var(--font-body); color: var(--ink-2);
 .bean .bar s { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--ink-2); }
 .ship { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); font-size: var(--step-n1); }
 .ship b { font-weight: 600; }
-.ship span { color: var(--ink-2); grid-column: 1 / -1; }
+.ship span { color: var(--ink-2); } .ship span:last-child { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
@@ -80,23 +80,23 @@ document.fonts.ready.then(() => {
 const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
 const done = RS.roasts.filter((r) => r.status === "done").length;
 document.getElementById("day").textContent = RS.day;
-document.getElementById("meta").textContent = `${done} of ${RS.roasts.length} roasted · ${RS.roasts.reduce((a, r) => a + r.kg, 0)} kg today`;
+document.getElementById("meta").textContent = `${done} of ${RS.roasts.length} roasted, ${RS.roasts.reduce((a, r) => a + r.kg, 0)} kg today`;
 const label = { done: "Done", roasting: "Roasting", next: "Next", queued: "Queued" };
 document.getElementById("rows").innerHTML = RS.roasts.map((r) => {
   const row = `<div class="row ${r.status}"><span class="num">${r.n}</span><span><span class="coffee">${r.coffee}</span> <span class="origin">${r.origin}</span></span><span>${r.profile}</span><span class="num">${r.kg}</span><span class="num">${r.start}</span><span class="num">${r.orders}</span><span class="state"><i></i>${label[r.status]}</span></div>`;
   if (r.status !== "roasting") return row;
   return row + `<div class="active"><canvas id="curve" aria-label="Live roast curve"></canvas><div class="readout">
     <div><b class="num">${r.temp}°</b><span>bean temp, rising 9°/min</span></div>
-    <div><b class="num">7:30</b><span>of ~12:00 · drop at ${r.start.replace("08:20", "08:32")}</span></div>
+    <div><b class="num">7:30</b><span>of ~12:00, drop at ${r.start.replace("08:20", "08:32")}</span></div>
     <div class="fc"><b class="num">1:05</b><span>to first crack (predicted)</span></div></div></div>`;
 }).join("");
 
 const stock = RS.stock.map((s) => ({ ...s, days: Math.round((s.kg / s.perWeek) * 7) })).sort((a, b) => a.days - b.days);
 const max = 60;
-document.getElementById("stock").innerHTML = stock.map((s) => `<div class="bean${s.days < 10 ? " low" : ""}"><span class="label">${s.coffee}</span><span class="days num">${s.days >= max ? max + "+ d" : s.days + " d"}${s.days < 10 ? " · reorder" : ""}</span><span class="bar"><b style="width:${Math.min(100, (s.days / max) * 100)}%"></b><s style="left:${(14 / max) * 100}%" title="Lead time 14 days"></s></span></div>`).join("");
+document.getElementById("stock").innerHTML = stock.map((s) => `<div class="bean${s.days < 10 ? " low" : ""}"><span class="label">${s.coffee}</span><span class="days num">${s.days >= max ? max + "+ d" : s.days + " d"}${s.days < 10 ? ", reorder" : ""}</span><span class="bar"><b style="width:${Math.min(100, (s.days / max) * 100)}%"></b><s style="left:${(14 / max) * 100}%" title="Lead time 14 days"></s></span></div>`).join("");
 document.getElementById("shipday").textContent = RS.shipBy;
 document.getElementById("shipcount").textContent = `${RS.orders.filter((o) => o.due === "Thu").length} drops`;
-document.getElementById("ships").innerHTML = RS.orders.map((o) => `<div class="ship"><b>${o.who}</b><span class="num">${o.due}</span><span>${o.items} — ${o.state}</span></div>`).join("");
+document.getElementById("ships").innerHTML = RS.orders.map((o) => `<div class="ship"><b>${o.who}</b><span>${o.due}</span><span>${o.items} — ${o.state}</span></div>`).join("");
 
 // Live curve: reference profile (faint) vs current roast (ink), first-crack line.
 const cv = document.getElementById("curve"), r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;

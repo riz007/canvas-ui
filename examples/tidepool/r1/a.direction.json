@@ -1,9 +1,9 @@
-{"id":"a","name":"Tide Table","northStar":"Answer \"will the waves be OK for me?\" before anything else, in the plain grammar of a tide table.",
-"engine":{"kind":"medium","source":"Printed tide tables and harbour-office notice boards: ruled rows, tabular numerals, one stamped verdict.","evidence":"The biggest question from visitors is conditions for a beginner; the school already posts a daily report at 7:30."},
-"tone":{"energy":35,"finish":75,"density":65,"weight":55,"formality":65,"_why":"Calm and factual so the report is trusted; dense enough to show wave, wind, tide in one glance."},
-"benchmark":{"category":"Surf school / surf camp booking","peers":["Surf-camp sites (from memory — unverified)"],"keep":["Prices visible without scrolling","Book button reachable by thumb"],"change":["Peers lead with action-photo hero and a booking widget; we lead with today's conditions"]},
-"skeleton":"Stack: slim header; report table (3 ruled rows) with stamped verdict; three lesson rows with prices; sticky Book bar.",
-"type":{"display":{"family":"Fraunces","weight":600,"weights":[500,600],"fallback":"serif"},"body":{"family":"Instrument Sans","weight":400,"weights":[400,500,600],"fallback":"sans"},"mono":{"family":"JetBrains Mono","weights":[400,500],"fallback":"mono"}},
-"color":{"bg":"#e9efe6","ink":"#12302a","accent":"#c93a18","from":"Sea-glass paper and harbour green ink; buoy red-orange reserved for the verdict stamp and Book."},
-"hero":"The report table itself, with a tide curve drawn in ink; no photography.","icons":"None; numerals and arrows in mono.",
-"controls":"2px radius, 1px ruled borders, pressed = ink fill.","traits":["Report-first","Ruled rows","One buoy red"],"tokens":{}}
+{"id":"a","name":"Morning Report","northStar":"Answer 'will the waves be OK for a beginner on my day?' before anything else, in the first thumb-length of the screen.",
+"engine":{"kind":"medium","source":"Coastal weather bulletin: terse, measured, issued at a fixed hour.","evidence":"Tourists check conditions 1-3 days ahead; the school already posts a 7:30 report daily."},
+"tone":{"energy":35,"finish":80,"density":70,"weight":55,"formality":60,"_why":"Quiet and factual: trust comes from specifics."},
+"benchmark":{"category":"Surf school booking, Ericeira","peers":["Generic surf-camp sites (from memory, unverified): wave photo, centered slogan, Book Now pill"],"keep":["Prices visible early","One obvious book action"],"change":["Lead with the answer to the beginner's real question instead of a slogan"]},
+"skeleton":"Answer-first. Slim bar; large verdict block with three gauges (wave, wind, tide); 3-row price strip below; sticky Book bar.",
+"type":{"display":{"family":"Archivo","weight":700,"weights":[700],"fallback":"sans"},"body":{"family":"Inter","weight":400,"weights":[400,600],"fallback":"sans"},"mono":{"family":"JetBrains Mono","weights":[400,500],"fallback":"mono"},"ratio":1.25,"why":"Heavy grotesque verdict, mono readings like a bulletin."},
+"color":{"bg":"#e4efec","ink":"#0e2a2b","accent":"#ff5a36","from":"Sea-glass and kelp for water; flare orange is the buoy marker, used only for booking."},
+"hero":"The verdict plus three gauge bars (typographic/graphic, no photo).","icons":"None.","controls":"6px radius, 1px lines, primary = solid flare with ink text.",
+"breakthrough":"The hero is the day's data, not a photo or slogan.","traits":["Answer-first","Bulletin mono","Flare orange"],"tokens":{},"keeps":{}}

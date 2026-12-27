@@ -59,5 +59,8 @@
     "Stock first",
     "Stencil numerals",
     "One hazard color"
-  ]
+  ],
+  "keeps": {
+    "numberedMarkers": "The roasts happen in this order; the number is the drum sequence."
+  }
 }

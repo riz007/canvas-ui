@@ -1,6 +1,6 @@
 # Roadmap
 
-The open-source core takes a new UI from a blank page to a well-directed, verified design. Pro will plug in through the extension hook in `SKILL.md` (a `canvas-ui-pro` folder next to the skill, or `CANVAS_UI_PRO`), adding references and overriding steps by name, so the core never depends on it.
+The open-source skill takes a new UI from a blank page to a well-directed design that has been used, not just looked at. Pro will be a separate skill that builds on it. The core stays complete on its own.
 
 ## Core (open source) — next
 
@@ -17,7 +17,7 @@ The open-source core takes a new UI from a blank page to a well-directed, verifi
 Grouped by the gap they close. Ordering and packaging to be decided.
 
 **Usability depth**
-- Interaction & state patterns: forms, validation, dialogs, popovers, toasts, empty/loading/error, undo
+- Interaction recipes per framework, beyond the core's guidance and probe
 - Responsive playbook: per-pattern desktop ↔ mobile transformations
 - Accessibility pass: focus order, landmarks, screen-reader labels, reduced motion, verified with the browser's accessibility tree
 

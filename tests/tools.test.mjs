@@ -11,11 +11,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findChrome } from "../scripts/lib/chrome.mjs";
+import { findChrome } from "../skills/canvas-ui/scripts/lib/chrome.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const node = (script, args) =>
-  execFileSync(process.execPath, [join(ROOT, "scripts", script), ...args], {
+  execFileSync(process.execPath, [join(ROOT, "skills/canvas-ui/scripts", script), ...args], {
     encoding: "utf8",
   });
 const round = () => {
@@ -125,3 +125,50 @@ test(
     assert.ok(report[0].lint.some((l) => l.rule === "hScroll"), JSON.stringify(report[0].lint));
   },
 );
+
+const pageWith = (body, head = "") => {
+  const dir = mkdtempSync(join(tmpdir(), "canvas-ui-test-"));
+  const page = join(dir, "page.html");
+  writeFileSync(
+    page,
+    `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title>${head}<body>${body}</body></html>`,
+  );
+  return { dir, page };
+};
+
+test(
+  "the lint knows the current house style of generated pages, and records what is kept",
+  { skip: !chrome && "no Chrome found", timeout: 60000 },
+  () => {
+    const { dir, page } = pageWith(
+      `<p class="k">Our story</p><h1>Bread worth <em>waiting</em> for</h1><p>Seamless baking for everyone.</p>
+      <p class="k">Open daily</p><p>Flour · Water · Salt</p><p>Rye · Wheat</p><p>Bath · Bristol</p><a href="/a">Read more →</a> <a href="/b">Order now →</a>`,
+      `<style>body{background:#f5f0e6;font:16px/1.5 Arial}h1{font:60px/1.1 Georgia,serif}.k{font-size:12px;letter-spacing:.15em;text-transform:uppercase}</style>`,
+    );
+    node("shoot.mjs", [page, "--out", dir, "--keep", "creamSerif=the bakery's paper bags"]);
+    const lint = JSON.parse(readFileSync(join(dir, "report.json"), "utf8"))[0].lint;
+    const rules = lint.map((l) => l.rule);
+    for (const r of ["eyebrow", "accentWord", "trackedCaps", "middleDots", "arrowText", "buzzwords", "creamSerif"])
+      assert.ok(rules.includes(r), `expected ${r} in ${rules}`);
+    assert.ok(!rules.includes("hScroll"), "a desktop page that fits must not be reported as scrolling sideways");
+    const kept = lint.find((l) => l.rule === "creamSerif");
+    assert.equal(kept.level, "kept");
+    assert.equal(kept.reason, "the bakery's paper bags");
+  },
+);
+
+test("every rule is documented", () => {
+  const src = readFileSync(join(ROOT, "skills/canvas-ui/scripts/lib/rules.js"), "utf8");
+  const [lint, probe] = src.split("export const PROBE_RULES").map((s) => [...s.matchAll(/^ {2}(\w+): \["/gm)].map((m) => m[1]));
+  const slop = readFileSync(join(ROOT, "skills/canvas-ui/references/slop.md"), "utf8");
+  for (const r of lint) assert.ok(slop.includes(`\`${r}\``), `slop.md is missing ${r}`);
+  assert.ok(probe.length > 15);
+});
+
+test("a card heading for a default look is flagged before anything is built", async () => {
+  const { defaultLooks } = await import("../skills/canvas-ui/scripts/lib/looks.js");
+  assert.match(defaultLooks({ color: { bg: "#f5f0e6", accent: "#b5532a" }, type: { display: { family: "Gloock", fallback: "serif" } } })[0], /cream/);
+  assert.match(defaultLooks({ color: { bg: "#0a0a0a", accent: "#39ff5a" } })[0], /near-black/);
+  assert.match(defaultLooks({ color: { bg: "#ffffff", accent: "#7c3aed" } })[0], /purple/);
+  assert.deepEqual(defaultLooks(JSON.parse(readFileSync(join(ROOT, "skills/canvas-ui/templates/direction.json"), "utf8"))), []);
+});

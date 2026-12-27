@@ -1,0 +1,18 @@
+{
+  "name": "canvas-ui",
+  "owner": {
+    "name": "Rizwanul Rudra",
+    "url": "https://github.com/riz007"
+  },
+  "metadata": {
+    "description": "Design interfaces that don't look or behave AI-generated: three directions, a live comparison canvas, a design lint and an interaction probe."
+  },
+  "plugins": [
+    {
+      "name": "canvas-ui",
+      "source": "./",
+      "description": "Design interfaces that don't look or behave AI-generated: three directions, a live comparison canvas, a design lint and an interaction probe.",
+      "category": "design"
+    }
+  ]
+}

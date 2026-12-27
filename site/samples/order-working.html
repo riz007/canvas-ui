@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order form, working</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif; color: #1b2430; background: #fff; }
+h2 { font-size: 22px; line-height: 1.2; margin: 0 0 18px; } .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; } p { margin: 0 0 14px; }
+.step { display: flex; align-items: center; gap: 6px; } output { min-width: 28px; text-align: center; font-variant-numeric: tabular-nums; }
+label { display: grid; gap: 4px; margin-bottom: 14px; } input { height: 44px; padding: 0 12px; border: 1px solid #6b7a8c; border-radius: 8px; font: inherit; }
+button { min-height: 46px; padding: 0 16px; border: 1px solid #1d4ed8; border-radius: 8px; background: #1d4ed8; color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer; transition: scale .12s ease-out, background-color .12s ease-out; }
+button:hover { background: #163fae; } button:active { scale: .97; } .plain { background: #fff; color: #1d4ed8; } .plain:hover { background: #e8eefc; } .step button { width: 44px; min-height: 44px; padding: 0; } form > button, #times { width: 100%; margin-bottom: 10px; }
+:is(button, input, summary):focus-visible { outline: 3px solid #1b2430; outline-offset: 2px; }
+#err { color: #a3161c; margin: -8px 0 12px; } #err:empty { display: none; } input[aria-invalid="true"] { border-color: #a3161c; }
+dialog { border: 0; border-radius: 12px; padding: 22px; max-width: 300px; color: inherit; } dialog::backdrop { background: rgb(20 30 45 / .5); } dialog div { display: flex; gap: 8px; }
+summary { min-height: 44px; display: flex; align-items: center; color: #1d4ed8; font-weight: 600; cursor: pointer; } summary:hover { text-decoration: underline; } summary:active { opacity: .6; }
+#done { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } button:active { scale: 1; background: #0f2f86; } .plain:active { background: #cddafa; } }
+</style>
+</head>
+<body>
+<h2>Reserve a loaf</h2>
+<form novalidate>
+  <div class="row"><span>Dark rye</span><div class="step" role="group" aria-label="How many"><button type="button" class="plain" id="less" aria-label="One fewer">−</button><output id="n">1</output><button type="button" class="plain" id="more" aria-label="One more">+</button></div></div>
+  <label>Your name<input id="who" name="name" autocomplete="name" required aria-describedby="err"></label>
+  <p id="err" role="alert"></p>
+  <button id="go">Reserve</button>
+</form>
+<details><summary>Pickup times</summary><p>Tomorrow from 10:40 until noon.</p></details>
+<p id="done" role="status"></p>
+<dialog id="ask" aria-labelledby="q"><p id="q"></p><div><button id="yes">Reserve</button><button class="plain" id="no">Go back</button></div></dialog>
+<script>
+const $ = (id) => document.getElementById(id), KEY = "halden-demo";
+const show = () => { let r; try { r = JSON.parse(localStorage.getItem(KEY)); } catch {} $("done").textContent = r ? `Reserved: ${r.n} dark rye for ${r.who}. Saved on this device only, since this is a demo.` : ""; };
+const step = (by) => { $("n").value = Math.min(6, Math.max(1, +$("n").value + by)); if (by < 0 && +$("n").value === 1) $("done").textContent = "One is the smallest order."; };
+$("less").onclick = () => step(-1); $("more").onclick = () => step(1);
+document.querySelector("form").onsubmit = (e) => {
+  e.preventDefault();
+  const who = $("who").value.trim();
+  $("err").textContent = who ? "" : "Add a name so we know whose loaf it is."; $("who").setAttribute("aria-invalid", !who);
+  if (!who) return $("who").focus();
+  $("q").textContent = `Reserve ${$("n").value} dark rye for ${who}?`; $("ask").showModal();
+};
+$("no").onclick = () => $("ask").close();
+$("yes").onclick = () => { try { localStorage.setItem(KEY, JSON.stringify({ n: $("n").value, who: $("who").value.trim() })); show(); } catch { $("done").textContent = "This browser won't let the page save. Nothing was reserved."; } $("ask").close(); };
+show();
+</script>
+</body>
+</html>

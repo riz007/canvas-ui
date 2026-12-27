@@ -42,6 +42,7 @@ tr.playing .play { background: var(--accent); border-color: var(--accent); }
 tr.playing .play svg { fill: var(--on-accent); margin: 0; }
 .name { font-weight: 500; line-height: 1.25; }
 .where { font: var(--step-n1) var(--font-mono); color: var(--ink-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+.id { margin-left: var(--space-4); }
 .wave { width: 100%; height: 30px; display: block; }
 .m { font: var(--step-n1) var(--font-mono); color: var(--ink-2); white-space: nowrap; }
 .m.len { color: var(--ink); }
@@ -92,7 +93,7 @@ FN.clips.slice(0, 9).forEach((c, i) => {
   const tr = document.createElement("tr");
   if (i === 0) tr.className = "playing";
   tr.innerHTML = `<td><span class="play"><svg viewBox="0 0 10 10">${i === 0 ? '<rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/>' : '<path d="M1 0l9 5-9 5z"/>'}</svg></span></td>
-    <td><div class="name">${c.name}</div><div class="where">${c.place}, ${c.region} · ${c.id}</div></td>
+    <td><div class="name">${c.name}</div><div class="where">${c.place}, ${c.region}<span class="id">${c.id}</span></div></td>
     <td><canvas class="wave" data-seed="${c.seed}" data-played="${i === 0 ? 0.33 : 0}"></canvas></td>
     <td class="m len">${c.len}</td><td class="m">${c.time}</td><td class="m">${c.rate}</td><td class="m">${c.mic}</td>
     <td class="dl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></td>`;
@@ -112,7 +113,7 @@ function draw(cv, seed, played, bar, gap) {
 document.querySelectorAll(".wave").forEach((cv) => draw(cv, +cv.dataset.seed, +cv.dataset.played, 2, 2));
 const c0 = FN.clips[0];
 document.getElementById("dt").textContent = c0.name;
-document.getElementById("ds").textContent = `${c0.place} · ${c0.time} · ${c0.weather}`;
+document.getElementById("ds").textContent = `${c0.place} at ${c0.time}. ${c0.weather}`;
 document.getElementById("dl").textContent = c0.len;
 const big = document.getElementById("big");
 draw(big, c0.seed, 0.33, 2, 1);

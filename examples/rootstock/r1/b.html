@@ -53,10 +53,9 @@ footer .t small { display: block; font: 400 var(--step-n1) var(--font-body); col
 </header>
 <main>
   <div class="dial"><svg id="ring" viewBox="-300 -300 600 600" aria-label="Today's roasts on a clock"></svg>
-    <div class="centre"><span class="now">Roasting now · 7:30 in</span><span class="coffee" id="cur"></span><span class="temp num">211<small>°C</small></span><span class="left">first crack in about a minute</span></div>
+    <div class="centre"><span class="now">Roasting now, 7:30 in</span><span class="coffee" id="cur"></span><span class="temp num">211<small>°C</small></span><span class="left">first crack in about a minute</span></div>
   </div>
   <section class="next" aria-label="Next roast">
-    <span class="lbl">Up next at <span class="num">08:45</span></span>
     <h2 id="nx"></h2>
     <p id="nxp"></p>
     <div class="facts"><div><b class="num">15 kg</b><span>charge</span></div><div><b class="num">205°</b><span>charge temp</span></div><div><b class="num">8</b><span>orders waiting</span></div></div>
@@ -72,7 +71,7 @@ document.getElementById("day").textContent = RS.day;
 const cur = RS.roasts.find((r) => r.status === "roasting"), nx = RS.roasts.find((r) => r.status === "next");
 document.getElementById("cur").textContent = cur.coffee;
 document.getElementById("nx").textContent = nx.coffee;
-document.getElementById("nxp").textContent = `${nx.origin} · ${nx.profile} roast, about ${nx.dur} minutes. Light-to-dark order keeps the drum clean for the espresso batch after it.`;
+document.getElementById("nxp").textContent = `Next in the drum at ${nx.start}. ${nx.origin}, ${nx.profile.toLowerCase()} roast, about ${nx.dur} minutes. Light-to-dark order keeps the drum clean for the espresso batch after it.`;
 
 // Ring: 07:30 → 10:00 mapped to 300° of arc, starting at the top-left.
 const t0 = 7.5 * 60, t1 = 10 * 60, a0 = -150, a1 = 150;

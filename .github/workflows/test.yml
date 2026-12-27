@@ -27,3 +27,13 @@ jobs:
           NODE_OPTIONS: ${{ matrix.node == 20 && '--experimental-websocket' || '' }}
       - name: Installer dry run
         run: ./install.sh all --dry-run
+      - name: The docs page passes its own checks
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 22
+        run: |
+          node site/build.mjs
+          npx --yes http-server@14.1.1 _site -p 4833 -s &
+          sleep 4
+          node skills/canvas-ui/scripts/probe.mjs http://localhost:4833/
+          node skills/canvas-ui/scripts/probe.mjs http://localhost:4833/ --size mobile
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}

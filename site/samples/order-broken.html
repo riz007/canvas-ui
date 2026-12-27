@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Order form, as generated</title>
+<style>
+* { box-sizing: border-box; outline: none; }
+body { margin: 0; padding: 24px; font: 16px/1.5 system-ui, sans-serif; color: #1b2430; background: #fff; }
+h2 { font-size: 22px; line-height: 1.2; margin: 0 0 18px; } .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.step { display: flex; align-items: center; gap: 12px; } .step div { width: 36px; height: 36px; border: 1px solid #b9c3cf; border-radius: 8px; display: grid; place-items: center; cursor: pointer; }
+input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #b9c3cf; border-radius: 8px; font: inherit; margin-bottom: 14px; }
+button { width: 100%; height: 46px; border: 0; border-radius: 8px; background: #1d4ed8; color: #fff; font: 600 16px system-ui, sans-serif; margin-bottom: 10px; transition: all .5s; } .ghost { background: #fff; color: #1d4ed8; }
+#ok { display: none; position: fixed; inset: 0; background: rgb(20 30 45 / .5); place-items: center; padding: 20px; } #ok.on { display: grid; } #ok > div { background: #fff; border-radius: 12px; padding: 22px; } #ok p { margin: 0 0 14px; }
+</style>
+</head>
+<body>
+<h2>Reserve a loaf</h2>
+<div class="row"><span>Dark rye</span><div class="step"><div id="less">−</div><span id="n">1</span><div id="more">+</div></div></div>
+<input placeholder="Your name">
+<button id="go">Reserve</button>
+<button class="ghost">See pickup times</button>
+<div id="ok" role="dialog" aria-modal="true"><div><p>Success! Your order is confirmed.</p><div id="x" style="cursor:pointer">Close</div></div></div>
+<script>
+const n = document.getElementById("n"), ok = document.getElementById("ok");
+less.addEventListener("click", () => n.textContent = Math.max(1, n.textContent - 1)); more.addEventListener("click", () => n.textContent++);
+go.addEventListener("click", () => ok.classList.add("on")); x.addEventListener("click", () => ok.classList.remove("on"));
+</script>
+</body>
+</html>

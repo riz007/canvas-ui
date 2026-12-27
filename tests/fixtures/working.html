@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>good</title><style>
+body{font:16px/1.5 Georgia;margin:40px;background:#fff}button{padding:12px;border:1px solid #333;background:#eee;transition:scale .15s}button:hover{background:#ddd}button:active{scale:.97}input{font:inherit}
+@media (prefers-reduced-motion:no-preference){.in{animation:i .4s}}@keyframes i{from{translate:0 10px}}</style>
+<h1 class="in">Good page</h1><button onclick="d.showModal()">Open dialog</button><button popovertarget="m">Menu</button><div popover id="m"><button onclick="this.textContent='ok'">Item</button></div>
+<button onclick="navigator.clipboard.writeText('x')">Copy</button><button onclick="fetch('/api',{method:'POST'}).catch(()=>{})">Save</button><label>Email <input type="email"></label><a href="#s">Section</a><h2 id="s">Section</h2>
+<fieldset><legend>Size</legend><label><input type="radio" name="s" checked>S</label><label><input type="radio" name="s">M</label></fieldset>
+<dialog id="d"><button onclick="d.close()">Close</button></dialog></html>

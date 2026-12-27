@@ -3,165 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>canvas-ui — design directions for AI agents</title>
-<meta name="description" content="A UI design skill for Claude Code, Codex, Gemini CLI and other agents: three genuinely different directions, a live comparison canvas, design tokens, and a lint that checks the real render.">
+<title>canvas-ui: design that doesn't look generated</title>
+<meta name="description" content="A design skill for coding agents. It makes them choose a direction before they build, then checks the real page by looking at it and by using it.">
 <meta property="og:title" content="canvas-ui">
-<meta property="og:description" content="Three genuinely different design directions, side by side, before a line of production code.">
-<meta property="og:image" content="examples/rootstock/r1/shots/sheet.png">
+<meta property="og:description" content="Design that doesn't look generated, or behave like it. A skill for Claude Code, Codex, Gemini CLI, Cursor and other coding agents.">
+<meta property="og:image" content="https://riz007.github.io/canvas-ui/share.png">
+<meta property="og:url" content="https://riz007.github.io/canvas-ui/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23c3e4ee'/%3E%3Cpath d='M7 17c4 2 5 5 6 8C16 16 20 10 26 6' fill='none' stroke='%23b5121b' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root {
-  --bg: #f4f3ef; --surface: #ebe9e3; --line: #d9d6ce; --ink: #121212; --ink-2: #55534e; --ink-3: #6f6c66; --dot: #e0452b;
-  --serif: "Instrument Serif", Georgia, serif; --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111110; --surface: #1c1b19; --line: #2e2c29; --ink: #efede8; --ink-2: #a9a6a0; --ink-3: #8f8c86; --dot: #ff6a4d; color-scheme: dark; } }
-:root[data-theme="dark"] { --bg: #111110; --surface: #1c1b19; --line: #2e2c29; --ink: #efede8; --ink-2: #a9a6a0; --ink-3: #8f8c86; --dot: #ff6a4d; color-scheme: dark; }
-
-* { box-sizing: border-box; }
-html { background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
-a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-code { font-family: var(--mono); font-size: 0.92em; }
-.wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
-
-.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-.mark { font: 600 17px/1 var(--sans); display: flex; align-items: center; gap: 9px; text-decoration: none; min-height: 44px; }
-.mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
-.top nav { display: flex; gap: 24px; font-size: 15px; color: var(--ink-2); }
-.top nav a { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; } .top nav a:hover { color: var(--ink); }
-
-.hero { padding: 72px 0 64px; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 64px; align-items: end; border-bottom: 1px solid var(--line); }
-h1 { font: 400 clamp(48px, 6.4vw, 96px)/0.95 var(--serif); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-h1 em { color: var(--ink-2); }
-.hero p { margin: 0 0 24px; color: var(--ink-2); font-size: 19px; line-height: 1.5; max-width: 46ch; }
-.install { display: flex; align-items: center; gap: 0; border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; max-width: 460px; }
-.install code { flex: 1; min-width: 0; font: 500 15px/1 var(--mono); padding: 16px 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.install code::before { content: "$ "; color: var(--ink-3); }
-.install button { align-self: stretch; border: 0; border-left: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 600 14px var(--sans); padding: 0 18px; cursor: pointer; min-width: 84px; }
-.agents { margin-top: 14px; font-size: 14px; color: var(--ink-3); }
-
-.loop { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
-.loop div { padding: 28px 28px 32px 0; }
-.loop div + div { padding-left: 28px; border-left: 1px solid var(--line); }
-.loop b { display: block; font: 500 13px var(--mono); color: var(--ink-3); margin-bottom: 10px; }
-.loop h3 { font: 400 26px/1.1 var(--serif); margin: 0 0 8px; }
-.loop p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-
-.ex { padding: 72px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 48px; }
-.ex .side { position: sticky; top: 24px; align-self: start; }
-.ex .kind { font: 500 13px var(--mono); color: var(--ink-3); }
-.ex h2 { font: 400 44px/1 var(--serif); margin: 10px 0 14px; letter-spacing: -0.01em; }
-.ex .brief { color: var(--ink-2); font-size: 16px; line-height: 1.5; margin: 0 0 18px; }
-.ex .made { font-size: 14px; color: var(--ink-2); border-left: 2px solid var(--dot); padding-left: 12px; margin: 0 0 22px; }
-.ex ol { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; counter-reset: d; }
-.ex li { counter-increment: d; display: grid; grid-template-columns: 28px 1fr; font-size: 15px; line-height: 1.4; }
-.ex li::before { content: counter(d, decimal-leading-zero); font: 500 13px/1.6 var(--mono); color: var(--ink-3); }
-.ex li b { font-weight: 600; }
-.ex li span { display: block; color: var(--ink-2); }
-.actions { display: flex; gap: 10px; flex-wrap: wrap; }
-.btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 8px; border: 1px solid var(--ink); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; background: transparent; color: var(--ink); }
-.btn.solid { background: var(--ink); color: var(--bg); }
-.btn[aria-pressed="true"] { background: var(--surface); }
-.shot { margin: 0; align-self: start; }
-.shot img { display: block; width: 100%; height: auto; border-radius: 10px; background: #16161a; }
-.shot figcaption { font-size: 14px; color: var(--ink-3); padding-top: 10px; background: var(--bg); }
-
-.foot a { display: inline-flex; align-items: center; min-height: 44px; }
-.foot { padding: 48px 0 64px; align-items: center; display: flex; justify-content: space-between; gap: 24px; color: var(--ink-3); font-size: 14px; flex-wrap: wrap; }
-
-@media (max-width: 900px) {
-  .wrap { padding: 0 16px; }
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 48px 0; }
-  .loop { grid-template-columns: 1fr 1fr; }
-  .loop div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .loop div:nth-child(n+3) { border-top: 1px solid var(--line); }
-  .ex { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 48px 0; }
-  .ex .side { position: static; }
-  .top nav a:not(:last-child) { display: none; }
-}
-@media (max-width: 520px) { .loop { grid-template-columns: 1fr; } .loop div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); } }
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="mark" href="./"><i></i>canvas-ui</a>
-    <nav><a href="#examples">Examples</a><a href="https://github.com/riz007/canvas-ui#install">Install</a><a href="https://github.com/riz007/canvas-ui">GitHub</a></nav>
-  </header>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <a class="mark" href="./">canvas-ui</a>
+  <nav aria-label="Site"><a href="#install">Install</a><a href="#examples">Examples</a><a href="https://github.com/riz007/canvas-ui">GitHub</a></nav>
+</header>
 
-  <section class="hero">
-    <h1>Three real directions, side by side, <em>before</em> a line of production code.</h1>
-    <div>
-      <p>canvas-ui is a design skill for AI coding agents. It explores genuinely different directions, puts them on a live canvas you can squint at and tune, and then checks the real render, not the code.</p>
-      <div class="install"><code id="cmd">npx skills add riz007/canvas-ui</code><button id="copy" type="button">Copy</button></div>
-      <div class="agents">Claude Code · Codex · Gemini CLI · Cursor · OpenCode · any model via a portable prompt</div>
+<main id="main">
+<section class="hero">
+  <h1>Design that doesn't look generated. Or act like it.</h1>
+  <div class="pitch">
+    <p>canvas-ui is a skill for coding agents. It makes them choose a direction before they build, then checks the finished page by looking at it and by using it.</p>
+    <div class="cmd"><code id="cmd">npx skills add riz007/canvas-ui</code><button type="button" data-copy="cmd">Copy</button></div>
+  </div>
+</section>
+
+<section class="board" id="take-apart" aria-labelledby="board-h">
+  <div class="board-head">
+    <h2 id="board-h">Take a generated page apart</h2>
+    <p>This is the page most agents make for a bakery. canvas-ui's lint is running on it right now, in your browser. Fix what it finds and watch what's left.</p>
+  </div>
+  <div class="stage">
+    <div class="sheet">
+      <iframe id="sample" src="samples/generated.html" title="Sample page: Halden Bakery"></iframe>
     </div>
-  </section>
+    <div class="notes">
+      <div class="seg" role="group" aria-label="Which version">
+        <button type="button" data-view="generated" aria-pressed="true">As generated</button>
+        <button type="button" data-view="directed" aria-pressed="false">With a direction</button>
+      </div>
+      <p id="verdict" role="status">Reading the page.</p>
+      <ul id="findings"></ul>
+      <button type="button" class="btn" id="fixall">Fix all of them</button>
+      <noscript><p>The live lint needs JavaScript. Every check it runs is listed further down the page.</p></noscript>
+    </div>
+  </div>
+</section>
 
-  <section class="loop" aria-label="How it works">
-    <div><b>01</b><h3>Directions as data</h3><p>Each direction is a card with a north star, an engine and five tone dials, not a list of adjectives.</p></div>
-    <div><b>02</b><h3>Dials become tokens</h3><p>Colors, type scale, spacing, radius and motion are generated from the card. Text contrast passes AA by construction.</p></div>
-    <div><b>03</b><h3>A canvas you steer</h3><p>Compare, squint, go blind, tune the dials live, then Pick. Your notes and tweaks are copied as one instruction.</p></div>
-    <div><b>04</b><h3>Checked on the render</h3><p>Every screenshot is linted for legibility bugs and AI-default tells, then reviewed by an agent that never saw the build.</p></div>
-  </section>
+<div class="doc">
+<nav class="toc" aria-label="On this page">
+  <a href="#why">Why it happens</a><a href="#behave">Pages that only look finished</a><a href="#how">How it works</a><a href="#dials">Five dials</a><a href="#proof">Does it help?</a><a href="#checks">Every check</a><a href="#examples">Examples</a><a href="#install">Install</a><a href="#tools">Tools</a><a href="#limits">Limits</a>
+</nav>
+<div class="body">
 
-  <main id="examples"></main>
+<section id="why">
+  <h2>Why it happens</h2>
+  <p>A model fills every gap in a brief with the most likely answer, and the most likely answer is the same for a bakery, a bank and a video game. Nobody chose the cream background. Nobody chose anything.</p>
+  <p>So a list of banned styles doesn't help for long. Ban the purple gradient and you get cream with a serif. Ban that and you get black with one green button. The model moves to its next default.</p>
+  <p>canvas-ui works on the missing decision instead. Before it writes any code, the agent has to say what the design is for, what it's built from and what it refuses to do, with a reason that comes from the product. In the sample above, that meant asking what someone wants from a bakery at ten in the morning. The answer is what's out of the oven and what's left, and the page follows from there.</p>
+  <p>The lint is a backstop. It catches the defaults that slip through, and it's honest about its reach: a page can pass every check and still be forgettable.</p>
+</section>
 
-  <footer class="foot">
-    <span>MIT licensed. The examples are fictional products; their data is invented for the demo.</span>
-    <a href="https://github.com/riz007/canvas-ui">github.com/riz007/canvas-ui</a>
-  </footer>
+<section id="behave">
+  <h2>Pages that only look finished</h2>
+  <p>The other half of the problem doesn't show up in a screenshot. These two forms look about the same. Try both with the keyboard: press Tab to move, change the amount, reserve a loaf, then press Escape.</p>
+  <div class="pair">
+    <figure><iframe src="samples/order-broken.html" title="Order form as generated" loading="lazy"></iframe><figcaption><strong>As generated.</strong> You can't see where you are, you can't change the amount without a mouse, Escape does nothing, one button is a dud, and it says your order is confirmed. It isn't.</figcaption></figure>
+    <figure><iframe src="samples/order-working.html" title="Order form that works" loading="lazy"></iframe><figcaption><strong>After the probe.</strong> Every control answers. The dialog closes on Escape and puts you back where you were. It asks for a name instead of failing, and it tells you the truth about what was saved.</figcaption></figure>
+  </div>
+  <p>The probe finds this by using the page. It presses Tab through everything, clicks every button, opens and closes every popup, and loads the page again for people who asked for less motion. Here is what it says about the form on the left:</p>
+  <pre tabindex="0" aria-label="Probe output for the generated form"><code><!--PROBE--></code></pre>
+  <p>To fix these, the skill sends the agent to what already works: the project's own component library first, then the browser's built-in dialog, popover and form controls, then a headless library such as <a href="https://ui-sdk.dev">UI SDK</a>, Base UI, Radix or React Aria. Writing focus handling by hand comes last.</p>
+</section>
+
+<section id="how">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><h3>It starts in words</h3><p>The agent studies the product and two or three real competitors, then sends you three directions in a few lines each, with the one it would pick. You choose, or ask to see them.</p></li>
+    <li><h3>You compare them on a canvas</h3><p>Three first screens, side by side. Blur them to see whether they're really different. Hide the names so you judge the picture and not the pitch. Drag a dial, change a color, leave a note, and press Pick. It copies one instruction to paste back to your agent.</p>
+      <a class="shot" href="examples/fieldnote/r1/canvas.html"><img src="canvas.png" width="1440" height="1000" loading="lazy" alt="The comparison canvas showing three directions for the same product, with notes and a Pick button under each"><span>Open this canvas and try it</span></a></li>
+    <li><h3>It builds the one you picked</h3><p>Real content, the main flow, and what happens when things are empty, slow or broken. Each control gets a line saying what it does before it gets a style.</p></li>
+    <li><h3>It checks the page, not the code</h3><p>The lint reads the rendered page at phone and desktop size. The probe uses it. Then a second agent that never saw the work scores it, and a third tries the main task without being told how.</p></li>
+  </ol>
+</section>
+
+<section id="dials">
+  <h2>Five dials</h2>
+  <p>Words like "premium" and "clean" don't decide anything. A direction sets five dials instead, and the tools turn them into a full set of design tokens. Text colors always pass contrast, whatever you do to them.</p>
+  <div class="dials">
+    <form id="dialform" aria-label="Design dials"></form>
+    <div id="dialout"><h3>Harbour swims</h3><p>Every morning at six, from the slipway. Bring a towel and something hot.</p><div class="dialrow"><button type="button" id="join" aria-pressed="false">Join tomorrow</button><span id="tide">Water is 11 degrees</span></div></div>
+  </div>
+</section>
+
+<section id="proof">
+  <h2>Does it help?</h2>
+<!--PROOF-->
+</section>
+
+<section id="checks">
+  <h2>Every check</h2>
+  <p>A <strong>fix</strong> is a defect for the person using the page. A <strong>tell</strong> is what pages do when nobody decided. The agent removes it, or keeps it and writes down a reason that comes from the product.</p>
+<!--RULES-->
+</section>
+
+<section id="examples">
+  <h2>Examples</h2>
+  <p>Each opens on the real canvas. The companies are made up.</p>
+  <div class="examples"><!--EXAMPLES--></div>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+  <p>This works for Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode and the <a href="https://github.com/vercel-labs/skills">many other agents</a> the skills tool knows. It asks which ones you use.</p>
+  <div class="cmd"><code id="cmd2">npx skills add riz007/canvas-ui</code><button type="button" data-copy="cmd2">Copy</button></div>
+  <h3>As a Claude Code plugin</h3>
+  <div class="cmd"><code id="cmd3">/plugin install canvas-ui --marketplace riz007/canvas-ui</code><button type="button" data-copy="cmd3">Copy</button></div>
+  <h3>As a Gemini CLI extension</h3>
+  <div class="cmd"><code id="cmd4">gemini extensions install https://github.com/riz007/canvas-ui</code><button type="button" data-copy="cmd4">Copy</button></div>
+  <h3>In a chat with no file access</h3>
+  <p>For DeepSeek, ChatGPT or Gemini on the web, paste the <a href="https://github.com/riz007/canvas-ui/blob/main/adapters/generic/PROMPT.md">portable prompt</a>. You get the method without the tools.</p>
+  <h3>Then ask</h3>
+  <ul class="asks"><li>Use canvas-ui to explore three directions for our booking app.</li><li>This page looks like AI made it. Redesign it.</li><li>Review our checkout with canvas-ui. Don't change anything.</li><li>Rebuild this screenshot, then make it work on a phone.</li></ul>
+</section>
+
+<section id="tools">
+  <h2>Tools</h2>
+  <p>Your agent runs these. You can too, on any page. They need Node 20 and Chrome, and install nothing.</p>
+  <dl class="tools">
+    <dt><code>probe.mjs page.html</code></dt><dd>Uses the page and lists what doesn't work. Exits with 1 if there's something to fix, so it can guard a pull request.</dd>
+    <dt><code>shoot.mjs page.html --size desktop,mobile</code></dt><dd>Takes screenshots and runs the lint. Also makes contact sheets, frame strips of an animation, and a diff against a reference image.</dd>
+    <dt><code>tokens.mjs direction.json</code></dt><dd>Turns a direction into about sixty CSS variables, and warns if it's heading for a default look.</dd>
+    <dt><code>canvas.mjs folder/</code></dt><dd>Builds the comparison canvas as one HTML file.</dd>
+  </dl>
+</section>
+
+<section id="limits">
+  <h2>Limits</h2>
+  <ul>
+    <li>The checks know patterns. They can't tell you a page is good, only that it isn't broken or obviously default.</li>
+    <li>The probe can tell that a button did something, not that it did the right thing.</li>
+    <li>An agent that can't view images can still follow the method, but it can't judge the result, and it's told to say so.</li>
+    <li>A run costs more than asking for a page outright, since the agent designs, looks, and fixes. Small edits skip all of it.</li>
+  </ul>
+</section>
 </div>
-
-<script>
-const EXAMPLES = [
-  { id: "tidepool", size: [1728, 1257], kind: "Mobile · homepage", name: "Tidepool",
-    brief: "A small surf school in Portugal. Tourists book on their phones 1–3 days ahead and mostly want to know one thing: will the waves be OK for a beginner?",
-    made: "Generated end to end by Claude Code with canvas-ui installed, from a one-paragraph brief and no human input. Unedited.",
-    dirs: [["Tide Table", "the daily report as a harbour notice; verdict first"], ["First Light", "a typographic poster with prices as tickets"], ["Pick Your Day", "the date strip is the navigation"]] },
-  { id: "rootstock", size: [1728, 416], kind: "Desktop · dashboard", name: "Rootstock",
-    brief: "A two-person coffee roaster decides every morning what to roast, in what order, and whether a green coffee is about to run out.",
-    dirs: [["Roast Log", "a ruled paper log with a live roast curve"], ["Drum Clock", "the roasting day as a dial, readable from across the room"], ["Sack Stencil", "days of stock left, stencilled as loud as a jute sack"]] },
-  { id: "proof", size: [1728, 416], kind: "Desktop · launch page", name: "Proof",
-    brief: "A smart lid that tells home bakers when their sourdough starter peaks. One job: get people onto the January pre-order list.",
-    dirs: [["Glass Jar", "the product is the page"], ["Feed Me", "type as image, in the starter's own voice"], ["Rise Line", "one honest, measured curve"]] },
-  { id: "fieldnote", size: [1728, 416], kind: "Desktop · product UI", name: "Fieldnote",
-    brief: "A library of 41,280 location recordings for film and game sound, each logged with the hour, the weather and the mic.",
-    dirs: [["Contact Sheet", "a tape-archive workspace; search first"], ["Night Exterior", "one recording's spectrogram as the hero"], ["Survey", "find sound by place on a contour map"]] },
-];
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-document.getElementById("examples").innerHTML = EXAMPLES.map((e) => {
-  const base = `examples/${e.id}/r1`;
-  return `<article class="ex" id="${e.id}">
-    <div class="side">
-      <span class="kind">${esc(e.kind)}</span>
-      <h2>${esc(e.name)}</h2>
-      <p class="brief">${esc(e.brief)}</p>
-      ${e.made ? `<p class="made">${esc(e.made)}</p>` : ""}
-      <ol>${e.dirs.map(([n, d]) => `<li><span><b>${esc(n)}</b><span>${esc(d)}</span></span></li>`).join("")}</ol>
-      <div class="actions"><a class="btn solid" href="${base}/canvas.html">Open the canvas</a><button class="btn" type="button" aria-pressed="false" data-squint="${e.id}">Squint</button></div>
-    </div>
-    <figure class="shot"><img src="${base}/shots/sheet.png" width="${e.size[0]}" height="${e.size[1]}" decoding="async" data-sheet="${base}/shots/sheet.png" data-squint-src="${base}/shots/squint.png" alt="Three first screens for ${esc(e.name)}: ${e.dirs.map((d) => esc(d[0])).join(", ")}" loading="lazy">
-      <figcaption>Captured by <code>shoot.mjs</code>. Squint blurs out detail so you compare only light and dark masses; if two look alike, they share a skeleton.</figcaption></figure>
-  </article>`;
-}).join("");
-
-document.addEventListener("click", (ev) => {
-  const b = ev.target.closest("[data-squint]");
-  if (!b) return;
-  const img = document.querySelector(`#${b.dataset.squint} img`), on = b.getAttribute("aria-pressed") !== "true";
-  b.setAttribute("aria-pressed", on);
-  img.src = on ? img.dataset.squintSrc : img.dataset.sheet;
-});
-document.getElementById("copy").addEventListener("click", async (ev) => {
-  try { await navigator.clipboard.writeText(document.getElementById("cmd").textContent); ev.target.textContent = "Copied"; }
-  catch { ev.target.textContent = "Select it"; }
-  setTimeout(() => (ev.target.textContent = "Copy"), 1600);
-});
-</script>
+</div>
+</main>
+<footer><p>MIT licensed. <a href="https://github.com/riz007/canvas-ui">Source and issues on GitHub</a>.</p></footer>
+<script type="module" src="docs.js"></script>
 </body>
 </html>

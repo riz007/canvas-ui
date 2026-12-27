@@ -67,7 +67,7 @@ h1 { font: 400 var(--step-6)/0.98 var(--font-display); letter-spacing: -0.02em; 
 document.getElementById("h").textContent = PF.line;
 document.getElementById("sub").textContent = PF.sub;
 document.getElementById("cta").textContent = PF.cta;
-document.getElementById("price").textContent = `${PF.price} · ships in ${PF.ships} · no card needed to join`;
+document.getElementById("price").textContent = `${PF.price}, ships in ${PF.ships}. No card needed to join.`;
 document.getElementById("specs").innerHTML = PF.specs.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 // Domed surface of risen starter, with a ring on the glass where it peaked.
 let d = "M0 420 L0 132 ";

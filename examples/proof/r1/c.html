@@ -15,7 +15,6 @@ header nav { display: flex; gap: var(--space-5); font-size: var(--step-n1); }
 header nav a { color: var(--ink-2); text-decoration: none; }
 .head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-7); padding: var(--space-6) var(--space-7) var(--space-4); }
 h1 { font: 600 var(--step-5)/1 var(--font-display); letter-spacing: -0.03em; margin: 0; }
-h1 span { color: var(--ink-3); }
 .head p { margin: 0; color: var(--ink-2); max-width: 44ch; }
 .chart { position: relative; min-height: 0; margin: 0 var(--space-7); border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
 .chart canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -27,7 +26,7 @@ h1 span { color: var(--ink-3); }
 </head>
 <body>
 <header><span class="mark">Proof</span><nav><a href="#">The curve</a><a href="#">The lid</a><a href="#">FAQ</a></nav></header>
-<div class="head"><h1>This is your starter. <span>You've never seen it.</span></h1><p id="sub"></p></div>
+<div class="head"><h1>This is your starter. You've never seen it.</h1><p id="sub"></p></div>
 <div class="chart"><canvas id="c" aria-label="Starter rise over 14 hours after a 9:40 feed, peaking at 16:38"></canvas></div>
 <div class="foot" id="foot"></div>
 <script src="content.js"></script>
@@ -35,7 +34,7 @@ h1 span { color: var(--ink-3); }
 document.fonts.ready.then(() => {
 const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
 document.getElementById("sub").textContent = "A real rye starter, fed at 9:40 and measured every five minutes by the Proof lid. The peak is the moment to bake. Proof tells your phone when it arrives.";
-document.getElementById("foot").innerHTML = PF.specs.map(([k, val]) => `<dl><dt>${k}</dt><dd>${val}</dd></dl>`).join("") + `<span class="price">${PF.price} · ships ${PF.ships}</span><button class="cta">${PF.cta}</button>`;
+document.getElementById("foot").innerHTML = PF.specs.map(([k, val]) => `<dl><dt>${k}</dt><dd>${val}</dd></dl>`).join("") + `<span class="price">${PF.price}, ships ${PF.ships}</span><button class="cta">${PF.cta}</button>`;
 const cv = document.getElementById("c"), r = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
 cv.width = W * r; cv.height = H * r;
 const x = cv.getContext("2d"); x.scale(r, r);
@@ -54,7 +53,7 @@ const peak = pts.reduce((a, b) => (b[1] > a[1] ? b : a));
 x.strokeStyle = v("--accent"); x.lineWidth = 1.5; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(X(peak[0]), Y(peak[1])); x.lineTo(X(peak[0]), H - pad.b); x.stroke(); x.setLineDash([]);
 x.fillStyle = v("--accent"); x.beginPath(); x.arc(X(peak[0]), Y(peak[1]), 7, 0, 7); x.fill();
 x.fillStyle = v("--accent-text"); x.font = `600 15px ${v("--font-body")}`;
-x.fillText("Peak · 16:38 · +118%", X(peak[0]) + 14, Y(peak[1]) - 34);
+x.fillText("Peak at 16:38, +118%", X(peak[0]) + 14, Y(peak[1]) - 34);
 x.font = `13px ${v("--font-body")}`; x.fillStyle = v("--ink-2");
 x.fillText("Proof pings your phone here.", X(peak[0]) + 14, Y(peak[1]) - 16);
 x.fillText("Fed 9:40, 24 °C", X(0.15), Y(4) - 10);

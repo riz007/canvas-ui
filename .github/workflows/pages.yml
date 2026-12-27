@@ -3,7 +3,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "examples/**", "assets/canvas.html", "scripts/canvas.mjs", "scripts/lib/tokens-core.js", ".github/workflows/pages.yml"]
+    paths: ["site/**", "examples/**", "skills/canvas-ui/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

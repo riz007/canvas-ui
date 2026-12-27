@@ -1,135 +1,103 @@
 # canvas-ui
 
-**A UI design skill for AI coding agents.** It explores three genuinely different design directions, puts them side by side on a live comparison canvas, lets you tune them with real design tokens, and then refines the chosen one against real screenshots until it holds up. Works in Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and any model that can read a prompt (DeepSeek, GPT, Gemini web).
+[![skills.sh](https://skills.sh/b/riz007/canvas-ui)](https://skills.sh/riz007/canvas-ui)
+[![test](https://github.com/riz007/canvas-ui/actions/workflows/test.yml/badge.svg)](https://github.com/riz007/canvas-ui/actions/workflows/test.yml)
 
-![Three directions for the same product, rendered and captured by canvas-ui](assets/readme/directions.png)
+**Design that doesn't look generated. Or act like it.**
 
-<sub>One brief (a field-recording library), three directions from different engines: a tape-log workspace, a single recording as hero, a place-first atlas. Built, linted and captured by the bundled tools. Source in [examples/fieldnote](examples/fieldnote/r1).</sub>
+canvas-ui is a design skill for coding agents. It makes them choose a direction before they build, then checks the finished page by looking at it and by using it.
 
-**[Live demo →](https://riz007.github.io/canvas-ui/)** Four example rounds you can open on the real canvas: squint, go blind, tune the dials, and pick.
+**[Read the docs and take a generated page apart](https://riz007.github.io/canvas-ui/)**
 
-| Example | Kind | Notes |
-| --- | --- | --- |
-| [Tidepool](examples/tidepool) | Mobile homepage | **Generated end to end by Claude Code** with the skill installed, from a one-paragraph brief and no human input |
-| [Rootstock](examples/rootstock/r1) | Desktop dashboard | A coffee roaster's roast day: ruled log vs day dial vs stencilled stock |
-| [Proof](examples/proof/r1) | Launch page | Three persuasion skeletons: product as the page, type as image, one full-width curve |
-| [Fieldnote](examples/fieldnote/r1) | Product UI | Search-first workspace vs a single recording as hero vs a map |
-
-## Why it's different
-
-Most "design skills" are a long style guide. canvas-ui is a **workflow plus tools**, and every step produces something you can check:
-
-|                                      |                                                                                                                                                                                                                                                                                                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Directions are data**              | Each direction is a `direction.json` card: north star, engine, five tone dials, type, color, skeleton, hero. Not adjectives.                                                                                                                                                                                                                                                   |
-| **Dials → tokens**                   | `tokens.mjs` turns a card into ~60 CSS variables (OKLCH color ramps, type scale, spacing, radius, shadow, motion). All text colors pass WCAG AA **by construction**; small type is floored at 12/13px.                                                                                                                                                                         |
-| **A canvas you can steer**           | Grid, Focus, A/B with synced scroll, Overlay onion-skin, Squint test, Blind mode, per-candidate keep/change notes, and **live Tune**: drag the dials, recolor, re-scale type — the page re-tokenizes instantly. **Pick** copies a paste-ready instruction for your agent, including your token tweaks.                                                                         |
-| **A design lint on the real render** | Every screenshot is checked in the browser for readability bugs (contrast against the _actual_ background, tiny text, tight leading, overflow, clipping, stuck animations, tap targets) and **AI-default tells** (gradient text, emoji icons, eyebrow labels, glow blobs, purple-blue gradients, icon-tile feature grids, nested cards, pills everywhere, default-font-only…). |
-| **Divergence is enforced**           | The canvas builder warns when two directions share 2+ of display font, color family, engine and tone. The squint sheet shows when two directions have the same light/dark masses.                                                                                                                                                                                              |
-| **Zero dependencies**                | Node scripts + your installed Chrome over raw CDP. No npm install, no Python, no Puppeteer.                                                                                                                                                                                                                                                                                    |
-| **Agent-neutral**                    | One `SKILL.md`, plus adapters for Codex, Gemini CLI, Cursor, and a portable prompt for chat-only models.                                                                                                                                                                                                                                                                       |
-
-![The comparison canvas](assets/readme/canvas.png)
+![Three directions for one product: a search-first workspace, a single recording as the whole screen, and a map](assets/readme/directions.png)
 
 ## Install
-
-**Any agent that supports skills:**
 
 ```bash
 npx skills add riz007/canvas-ui
 ```
 
-**Or from a clone:**
+It works with Claude Code, Codex, Gemini CLI, Cursor, Copilot, OpenCode and the [other agents](https://github.com/vercel-labs/skills) the skills tool supports. There are other ways in:
+
+| For | Do this |
+| --- | --- |
+| Claude Code, as a plugin | `/plugin install canvas-ui --marketplace riz007/canvas-ui` |
+| Gemini CLI, as an extension | `gemini extensions install https://github.com/riz007/canvas-ui` |
+| From a clone | `./install.sh claude`, `./install.sh agents` (Codex and Gemini CLI), or `./install.sh --help` |
+| A chat with no file access | Paste [the portable prompt](adapters/generic/PROMPT.md) |
+
+Then ask for what you want:
+
+- "Use canvas-ui to explore three directions for our booking app."
+- "This page looks like AI made it. Redesign it."
+- "Review our checkout with canvas-ui. Don't change anything."
+
+If you have several design skills installed, name this one. Otherwise your agent picks.
+
+## Why pages come out the same
+
+A model fills every gap in a brief with the most likely answer, and that answer is the same for a bakery and a bank. Banning a style doesn't help for long, because the model moves to its next default: from purple gradients to cream with a serif, then to black with one green button.
+
+canvas-ui works on the missing decision instead.
+
+1. **Words first.** The agent studies the product and its competitors, then sends you three directions in a few lines each. Each one starts from something real, such as a harbour's tide board or a roaster's gauges, and any two may share at most one of layout, type, color and main image.
+2. **A canvas to compare them.** See three first screens side by side. Blur them to check they're really different, hide the names, drag the dials, leave notes, and press Pick. It copies one instruction to paste back.
+3. **The build.** Real content, the main flow, and the empty, slow and failed states. Behavior comes from your project's library, the browser or a headless library, never from scratch.
+4. **The checks.** All of them run on the rendered page, not the code.
+
+![The comparison canvas](assets/readme/canvas.png)
+
+## The checks
+
+**The lint** (`shoot.mjs`) takes the screenshots and reads the page. It finds real defects, such as low contrast, clipped text and sideways scrolling, and it finds tells: cream with a serif, a label over every heading, one italic word in a headline, facts joined by dots, rows of invented numbers. The agent removes a tell, or keeps it with a written reason.
+
+**The probe** (`probe.mjs`) uses the page. It tabs through everything, clicks every button, opens and closes every popup, and loads the page again with reduced motion on.
+
+```
+$ node skills/canvas-ui/scripts/probe.mjs site/samples/order-broken.html
+  3 controls, 3 tab stops; clicked 2, 1 did something, 1 opened a popup
+  ✖ fix   deadControl: Control does nothing when clicked ×1 — button.ghost "See pickup times"
+  ✖ fix   noFocus: No visible change when a control gets keyboard focus ×2 — button#go "Reserve"; …
+  ✖ fix   noEscape: Escape doesn't close the popup ×1 — div#ok "Success! Your order is confirmed"
+  …
+```
+
+It exits with 1 when there's something to fix, so you can run it in CI. On a page you don't host, it only presses Tab unless you pass `--click`. While clicking, it blocks every request that would change data.
+
+Both need Node 20+ and Chrome, Edge, Chromium or Brave. Neither installs anything. Every check is listed [in the docs](https://riz007.github.io/canvas-ui/#checks).
+
+## Does it help?
+
+The same model got the same brief twice, with the skill and without. It worked alone and nothing was edited.
+
+| Without | With canvas-ui |
+| --- | --- |
+| ![A teal hero with a slogan and two pill buttons](site/proof/tidepool-without.jpg) | ![A green page that says Good for beginners in very large type, with day tabs above and wave readings below](site/proof/tidepool-with.jpg) |
+
+The brief said visitors mostly want to know whether the waves suit a beginner on their day. One page opens with a slogan, the other with the answer. It cost $0.70 instead of $0.32. A second brief, a dashboard, had a more mixed result, and [the docs show both](https://riz007.github.io/canvas-ui/#proof).
+
+## Limits
+
+- The checks know patterns. They can tell you a page isn't broken or obviously default, not that it's good.
+- The probe can tell that a button did something, not that it did the right thing.
+- An agent that can't view images can follow the method but can't judge the result. It's told to say so.
+- Tested end to end in Claude Code. The skill installs correctly for Codex and Gemini CLI, but I haven't run a full design with either yet.
+
+## Working on it
+
+```
+skills/canvas-ui/   the skill: SKILL.md, references, scripts, the canvas, a card template
+site/               the docs page, with live samples
+examples/           four direction rounds
+adapters/           the portable prompt, and rules for Cursor and older Gemini CLI and Codex builds
+tests/              npm test
+```
 
 ```bash
-git clone https://github.com/riz007/canvas-ui && cd canvas-ui
-./install.sh claude            # ~/.claude/skills/canvas-ui
-./install.sh agents            # ~/.agents/skills (Codex + Gemini CLI)
-./install.sh cursor --project ~/code/my-app
-./install.sh all --link        # symlink everything (for hacking on the skill)
+npm test        # the browser tests are skipped if there's no Chrome
+npm run site    # builds the docs into _site/
 ```
 
-| Agent | How it loads | Tested |
-| --- | --- | --- |
-| Claude Code | Skill in `~/.claude/skills/canvas-ui` (project: `.claude/skills`) | ✅ 2.1 — triggers on design requests, stays out of bug fixes, runs a full canvas round unattended |
-| Codex | Skill in `~/.codex/skills` or `~/.agents/skills` (project: `.agents/skills`) | Paths confirmed in Codex 0.164; end-to-end run pending |
-| Gemini CLI | Native skill in `~/.gemini/skills` or `~/.agents/skills` (project: `.gemini/skills`). Older builds: `./install.sh gemini-extension` | Paths confirmed in Gemini CLI 0.62; end-to-end run pending |
-| Cursor | Project rule `.cursor/rules/canvas-ui.mdc` pointing at the skill | Not yet |
-| OpenCode / others | Skill folder, or point your `AGENTS.md` at `SKILL.md` | Not yet |
-| DeepSeek, ChatGPT, Gemini web, raw API | Paste [adapters/generic/PROMPT.md](adapters/generic/PROMPT.md) as the system prompt | Not yet |
+The browser guidance draws on [Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), and the list of tells was checked against Anthropic's frontend-design skill and [Hallmark](https://github.com/Nutlope/hallmark). The idea of comparing directions side by side began with [oil-ui](https://github.com/oil-oil/oil-ui).
 
-`./install.sh agents` installs once into `~/.agents/skills`, which both Codex and Gemini CLI read. Don't also install `codex` or `gemini` on top, or the skill is listed twice.
-
-Requirements for the tools: Node 20+ (22+ recommended) and Chrome, Chromium, Edge or Brave. The workflow itself needs nothing.
-
-## Use
-
-Just ask:
-
-- "Use canvas-ui to explore three directions for our booking app's home screen."
-- "Redesign this dashboard. Show me options on the canvas first."
-- "Recreate this screenshot as HTML, then add a mobile layout."
-- "Review our pricing page with canvas-ui. Don't change anything."
-
-What happens:
-
-1. **Directions in words.** The agent names the category and peers, sets the five tone dials with evidence, and writes three direction cards from different _engines_ (a material in a setting, a scene, a character, a movement, another medium's grammar, or rule-breaking). It sends you 3–4 lines each with a recommendation, and asks: build one, or see all three?
-2. **The canvas.** If you want to see them, it builds three first screens on generated tokens and opens the canvas. You compare, squint, tune, take notes, and **Pick**. Paste the copied text back.
-3. **Build.** Your token tweaks go into the card, and the full UI gets built: real hierarchy, real states, three echoing motions.
-4. **Evidence.** Desktop + mobile screenshots, full page, 200% details, motion frame strips, the lint. Every `fix` item is fixed; every `tell` is removed or justified in writing.
-5. **Independent review.** A fresh subagent that never saw the build scores it on a five-line rubric (direction, hierarchy, type & color, craft, specificity), and a blind UX walkthrough checks the main flow without being told the path.
-6. **Delivery notes**: chosen direction and why, what's not done, motions, review scores, copy removed, tells kept and why, where the evidence lives.
-
-Micro-edits ("make the save button green") skip all of this.
-
-## Tools
-
-```bash
-node scripts/tokens.mjs  examples/fieldnote/r1 --specimen       # cards → tokens.css (+ specimen page)
-node scripts/canvas.mjs  examples/fieldnote/r1 --open           # build and open the canvas
-node scripts/canvas.mjs  examples/fieldnote/r1 --serve 4817     # or serve it for an agent's browser pane
-node scripts/shoot.mjs   examples/fieldnote/r1 --sheet --squint # capture all, contact sheet, squint test, lint
-node scripts/shoot.mjs   page.html --size desktop,mobile --full
-node scripts/shoot.mjs   page.html --steps 'open: click .menu; filled: type #q "rain"' --size mobile
-node scripts/shoot.mjs   page.html --compare reference.png --size 1280x800   # recreation diff
-node scripts/shoot.mjs   page.html --steps "click .play" --frames 8          # motion strip
-```
-
-Each script has `--help`. Details: [references/tools.md](references/tools.md).
-
-## What's inside
-
-```
-SKILL.md                    the workflow (what the agent reads)
-references/
-  direction.md              category & benchmarks, tone dials, engines, color, cards, divergence test
-  tokens.md                 the token engine and how to use tokens in Tailwind / CSS / existing systems
-  visual-language.md        hierarchy, type, color, controls, subtraction
-  layout.md                 persuasion skeletons, workspace layouts, viewports, exact recreation
-  motion.md                 three basic motions, feel → springs, durations, scroll
-  canvas.md                 building candidates, manifest, reading a pick
-  review.md                 reviewer dispatch, /10 rubric, blind UX walkthrough
-  slop.md                   lint rules, AI-default tells, tells the lint can't see
-  tools.md · workspace.md
-scripts/                    tokens.mjs · canvas.mjs · shoot.mjs · lib/ (token engine, CDP, lint)
-assets/canvas.html          the canvas template
-templates/direction.json    the direction card schema, annotated
-adapters/                   Codex · Gemini CLI · Cursor · portable prompt
-examples/                   four complete direction rounds, with shots (tidepool is agent-generated)
-site/                       the demo site (index.html + build.mjs → _site/)
-tests/                      node --test (token guarantees, canvas build, lint on a real browser)
-```
-
-## Develop
-
-```bash
-npm test            # 11 tests; the browser test is skipped if no Chrome is found
-npm run example     # regenerate the example's tokens and open its canvas
-npm run site        # build the demo site into _site/ (deployed to GitHub Pages from main)
-```
-
-Pro features are planned; see [ROADMAP.md](ROADMAP.md). The core skill will stay MIT and complete on its own.
-
-## License
-
-[MIT](LICENSE)
+MIT licensed.

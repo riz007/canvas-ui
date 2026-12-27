@@ -1,0 +1,125 @@
+{
+  "target": "site/samples/order-broken.html",
+  "size": "1440x900",
+  "controls": 3,
+  "tabStops": 3,
+  "clicked": 2,
+  "responded": 1,
+  "popups": 1,
+  "skipped": [],
+  "clicksTested": true,
+  "errors": [],
+  "findings": [
+    {
+      "rule": "placeholderLabel",
+      "level": "fix",
+      "label": "Placeholder is the field's only label",
+      "fix": "Add a visible <label>. The placeholder disappears as soon as someone types.",
+      "count": 1,
+      "examples": [
+        "input"
+      ]
+    },
+    {
+      "rule": "fakeButton",
+      "level": "fix",
+      "label": "Clickable element that isn't a button or a link",
+      "fix": "Use <button> or <a href>. They bring keyboard, focus and a role.",
+      "count": 2,
+      "examples": [
+        "div#less \"−\"",
+        "div#more \"+\""
+      ]
+    },
+    {
+      "rule": "dialogFocus",
+      "level": "fix",
+      "label": "Dialog opens but focus stays behind it",
+      "fix": "Use <dialog> with showModal(), or move focus in yourself.",
+      "count": 1,
+      "examples": [
+        "div#ok \"Success! Your order is confirmed\" from button#go \"Reserve\""
+      ]
+    },
+    {
+      "rule": "noEscape",
+      "level": "fix",
+      "label": "Escape doesn't close the popup",
+      "fix": "<dialog> and the popover attribute do this for free.",
+      "count": 1,
+      "examples": [
+        "div#ok \"Success! Your order is confirmed\""
+      ]
+    },
+    {
+      "rule": "noFocus",
+      "level": "fix",
+      "label": "No visible change when a control gets keyboard focus",
+      "fix": "outline: 2px solid var(--focus); outline-offset: 2px on :focus-visible.",
+      "count": 2,
+      "examples": [
+        "button#go \"Reserve\"",
+        "button.ghost \"See pickup times\""
+      ]
+    },
+    {
+      "rule": "deadControl",
+      "level": "fix",
+      "label": "Control does nothing when clicked",
+      "fix": "Wire it, or take it out. A button that does nothing is worse than no button.",
+      "count": 1,
+      "examples": [
+        "button.ghost \"See pickup times\""
+      ]
+    },
+    {
+      "rule": "transitionAll",
+      "level": "tell",
+      "label": "transition: all",
+      "fix": "List the properties you mean to move.",
+      "count": 2,
+      "examples": [
+        "button#go \"Reserve\"",
+        "button.ghost \"See pickup times\""
+      ]
+    },
+    {
+      "rule": "slowControl",
+      "level": "tell",
+      "label": "Control takes longer than 400ms to respond",
+      "fix": "120 to 200ms for press and hover.",
+      "count": 2,
+      "examples": [
+        "button#go \"Reserve\" (500ms)",
+        "button.ghost \"See pickup times\" (500ms)"
+      ]
+    },
+    {
+      "rule": "noHover",
+      "level": "tell",
+      "label": "Control doesn't respond to the pointer",
+      "fix": "One change on hover: a color step or an underline.",
+      "count": 2,
+      "examples": [
+        "button#go \"Reserve\"",
+        "button.ghost \"See pickup times\""
+      ]
+    },
+    {
+      "rule": "noPress",
+      "level": "tell",
+      "label": "Control doesn't respond to being pressed",
+      "fix": "Something immediate on :active, such as scale: 0.97.",
+      "count": 2,
+      "examples": [
+        "button#go \"Reserve\"",
+        "button.ghost \"See pickup times\""
+      ]
+    }
+  ],
+  "tabOrder": [
+    "input",
+    "button#go \"Reserve\"",
+    "button.ghost \"See pickup times\""
+  ]
+}

@@ -6,7 +6,7 @@ window.RS = {
     { n: 2, coffee: "Gesha Village", origin: "Ethiopia", profile: "Light", kg: 6, start: "07:55", dur: 10, status: "done", orders: 3, temp: 202 },
     { n: 3, coffee: "La Esperanza", origin: "Colombia", profile: "Medium", kg: 15, start: "08:20", dur: 12, status: "roasting", orders: 9, temp: 211, elapsed: 7.5 },
     { n: 4, coffee: "Finca Rosa", origin: "Guatemala", profile: "Medium", kg: 15, start: "08:45", dur: 12, status: "next", orders: 8 },
-    { n: 5, coffee: "House Espresso", origin: "Brazil · Colombia", profile: "Medium-dark", kg: 15, start: "09:10", dur: 13, status: "queued", orders: 14 },
+    { n: 5, coffee: "House Espresso", origin: "Brazil, Colombia", profile: "Medium-dark", kg: 15, start: "09:10", dur: 13, status: "queued", orders: 14 },
     { n: 6, coffee: "Sumatra Wahana", origin: "Indonesia", profile: "Dark", kg: 9, start: "09:35", dur: 14, status: "queued", orders: 4 },
   ],
   stock: [
@@ -19,7 +19,7 @@ window.RS = {
   ],
   orders: [
     { who: "Kith & Kin", items: "House Espresso 12 kg", due: "Thu", state: "waiting on roast 5" },
-    { who: "Laynes Espresso", items: "La Esperanza 6 kg · Kiambu 3 kg", due: "Thu", state: "waiting on roast 3" },
+    { who: "Laynes Espresso", items: "La Esperanza 6 kg, Kiambu 3 kg", due: "Thu", state: "waiting on roast 3" },
     { who: "Bundobust", items: "House Espresso 8 kg", due: "Thu", state: "waiting on roast 5" },
     { who: "Web shop (23 orders)", items: "Mixed 250 g bags, 9.4 kg", due: "Thu", state: "partly roasted" },
     { who: "Two Sisters", items: "Finca Rosa 4 kg", due: "Fri", state: "waiting on roast 4" },

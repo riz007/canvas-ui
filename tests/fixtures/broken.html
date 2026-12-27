@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><meta name="viewport" content="width=device-width"><title>bad</title><style>
+body{font:16px/1.5 Georgia;margin:40px;background:#fff}button{padding:12px;border:1px solid #333;background:#eee;margin:4px}.nofocus:focus{outline:none}
+#dlg{position:fixed;inset:100px;background:#fff;border:1px solid;display:none}#dlg.on{display:block}.spin{width:40px;height:40px;background:#aaa;animation:s 1s linear infinite}@keyframes s{to{rotate:360deg}}
+.all{transition:all .6s}.card{cursor:pointer;padding:20px;border:1px solid}.off{position:absolute;left:-900px}</style>
+<button id="dead">Dead</button><button id="live" onclick="this.textContent='Done'">Live</button><button class="nofocus" onclick="document.title='x';this.after('hi')">No ring</button>
+<button class="all" onclick="dlg.classList.add('on')">Open</button><button aria-label="" onclick="this.after('z')"><svg width="10" height="10"></svg></button>
+<a class="off" href="https://example.com">Hidden link</a><a href="#nope">Nowhere</a><a href="/x" tabindex="-1">Skipped</a>
+<div class="card" id="fake">Fake button</div><div class="card">Pretend</div><input placeholder="Email" style="font-size:14px"><div class="spin"></div>
+<div id="dlg" role="dialog" aria-modal="true"><button onclick="dlg.classList.remove('on')">Close</button></div>
+<script>fake.addEventListener("click",()=>fake.append("!"))</script></html>

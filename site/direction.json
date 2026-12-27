@@ -1,0 +1,19 @@
+{
+  "name": "Paste-up board",
+  "northStar": "Take a generated page apart in front of the reader, until they can see the decisions nobody made.",
+  "engine": {
+    "kind": "medium",
+    "source": "Paste-up layout boards: white sheets on a non-photo blue ground, corrections in red grease pencil.",
+    "evidence": "The blue was chosen because the camera couldn't see it. Everything on the board but the work was meant to disappear, which is what a design tool should do."
+  },
+  "tone": { "energy": 55, "finish": 75, "density": 45, "weight": 70, "formality": 60 },
+  "type": {
+    "display": { "family": "Archivo", "weight": 700, "fallback": "sans" },
+    "body": { "family": "Archivo", "weight": 400, "fallback": "sans" },
+    "mono": { "family": "Red Hat Mono", "fallback": "mono" },
+    "why": "One family. Its expanded width gives headings a signwriter's stance without a second face."
+  },
+  "color": { "bg": "#c3e4ee", "ink": "#0c2530", "accent": "#b5121b", "from": "Non-photo blue and grease-pencil red." },
+  "hero": "A sample page with the real lint running on it, marked up in red.",
+  "keeps": {}
+}

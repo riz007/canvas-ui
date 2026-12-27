@@ -1,20 +1,20 @@
 /* canvas-ui tokens · Contact Sheet · generated from a.direction.json — edit the card, not this file */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap");
 :root {
-  --bg: #f3f1ea;
-  --surface: #eae8e2;
-  --surface-2: #e2e0d9;
-  --line: #d6d4cd;
-  --line-strong: #b4b3ad;
-  --ink: #1b1a17;
-  --ink-2: #54524e;
-  --ink-3: #6e6c67;
-  --ink-faint: #999792;
+  --bg: #eceeef;
+  --surface: #e4e6e7;
+  --surface-2: #dbddde;
+  --line: #cfd1d3;
+  --line-strong: #afb1b2;
+  --ink: #191b1d;
+  --ink-2: #505254;
+  --ink-3: #696c6d;
+  --ink-faint: #949698;
   --accent: #e4572e;
-  --accent-text: #c83c0a;
+  --accent-text: #c03600;
   --on-accent: #111111;
   --accent-hover: #cf4316;
-  --accent-soft: #f4e0d4;
+  --accent-soft: #eeddd9;
   --focus: #c53905;
   --font-display: "IBM Plex Sans Condensed", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -47,8 +47,8 @@
   --radius: 6px;
   --radius-lg: 10px;
   --border: 1px;
-  --shadow-1: 0 1px 3px rgb(45 44 40 / 0.1);
-  --shadow-2: 0 12px 38px -13px rgb(45 44 40 / 0.18);
+  --shadow-1: 0 1px 3px rgb(42 44 46 / 0.1);
+  --shadow-2: 0 12px 38px -13px rgb(42 44 46 / 0.18);
   --dur-1: 145ms;
   --dur-2: 256ms;
   --dur-3: 478ms;

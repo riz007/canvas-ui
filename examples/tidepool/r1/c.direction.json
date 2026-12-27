@@ -1,9 +1,9 @@
-{"id":"c","name":"Pick Your Day","northStar":"Visitors book by the day they arrive: choose a date, see that day's forecast, book.",
-"engine":{"kind":"rule-breaking","source":"A booking flow turned into a forecast calendar: the date strip is the navigation, the lessons are the answer.","evidence":"Bookings come 1–3 days before arrival, so the arrival date is the first thing a visitor knows."},
-"tone":{"energy":60,"finish":80,"density":55,"weight":60,"formality":45,"_why":"Product-like and precise, with a hot accent on the one decision."},
-"benchmark":{"category":"Surf school / surf camp booking","peers":["Surf-camp sites (from memory — unverified)"],"keep":["Prices","Instant Book"],"change":["Date-first instead of lesson-first; the forecast is part of the date"]},
-"skeleton":"Tool: wordmark line; 5-day strip with beginner-rating dots; selected day's conditions as a tide curve; lesson rows with prices; Book button.",
-"type":{"display":{"family":"Space Grotesk","weight":600,"weights":[500,600],"fallback":"sans"},"body":{"family":"Inter Tight","weight":400,"weights":[400,500,600],"fallback":"sans"},"mono":{"family":"Space Mono","weights":[400,700],"fallback":"mono"}},
-"color":{"bg":"#1d1b3a","ink":"#f1efff","accent":"#c5f03c","from":"Deep night-indigo of the ocean before the report; electric lime for the chosen day and Book."},
-"hero":"The selected day's tide curve with wave height bars.","icons":"Dots for beginner rating; no icon set.",
-"controls":"12px radius day chips, selected = lime fill; Book = lime pill.","traits":["Date-first","Tide curve","Electric lime"],"tokens":{}}
+{"id":"c","name":"Horizon","northStar":"Make a nervous first-timer feel the morning on the water is for them, then hand them one clear booking.",
+"engine":{"kind":"scene","source":"Dawn at the waterline: sky above, sea below, one horizontal split.","evidence":"Beginners and improvers, 3 instructors, a small friendly school; the pull is the experience."},
+"tone":{"energy":60,"finish":45,"density":40,"weight":60,"formality":15,"_why":"Warm, personal, airy, informal like a local."},
+"benchmark":{"category":"Surf school booking, Ericeira","peers":["Generic surf-camp sites (from memory, unverified)"],"keep":["One obvious book action"],"change":["Illustrated colour split instead of a stock wave photo"]},
+"skeleton":"Split screen at the waterline: dawn-coloured upper half with a big first-person headline; lower sea-coloured half holds the book panel and 3 price lines.",
+"type":{"display":{"family":"Fraunces","weight":800,"weights":[800],"fallback":"serif"},"body":{"family":"DM Sans","weight":400,"weights":[400,600],"fallback":"sans"},"mono":{"family":"DM Mono","weights":[400,500],"fallback":"mono"},"ratio":1.333,"why":"Soft heavy serif for personality; DM Sans for utility."},
+"color":{"bg":"#f7b99e","ink":"#241638","accent":"#0f6f8f","from":"Sunrise over Atlantic water: peach sky, plum ink, harbour teal as action colour."},
+"hero":"Flat sky/sea colour split with a horizon line; no photo.","icons":"None.","controls":"Pill radius, 2px ink border, primary = teal with white text.",
+"breakthrough":"The viewport is cut at a literal waterline.","traits":["Dawn palette","Waterline split","Soft serif"],"tokens":{},"keeps":{}}

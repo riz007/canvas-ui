@@ -43,14 +43,14 @@
     "ratio": 1.3
   },
   "color": {
-    "bg": "#f4efe6",
-    "ink": "#2b1f17",
-    "accent": "#a8541a",
+    "bg": "#d9e6e4",
+    "ink": "#1d2523",
+    "accent": "#a34a14",
     "extra": {
-      "glass": "#dfe7e3",
-      "starter": "#efe2c6"
+      "glass": "#f1f7f6",
+      "starter": "#f0e1c0"
     },
-    "from": "Flour, glass and the amber of a well-fed rye starter."
+    "from": "Jar glass against a kitchen window; the only warm thing on the page is the starter itself and the button."
   },
   "hero": "A drawn jar with a live rise line.",
   "icons": "None.",

@@ -29,7 +29,8 @@ Alternatively: npx skills add riz007/canvas-ui
 EOF
 }
 
-SRC=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$(dirname "$0")" && pwd)
+SRC="$REPO/skills/canvas-ui"
 PROJECT=""; LINK=0; DRY=0; TARGETS=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -60,7 +61,7 @@ place() {
   run mkdir -p "$(dirname "$dest")"
   if [ "$LINK" = 1 ]; then run ln -s "$SRC" "$dest"; return 0; fi
   run mkdir -p "$dest"
-  for item in SKILL.md LICENSE README.md references scripts assets templates; do
+  for item in SKILL.md LICENSE references scripts assets templates; do
     [ -e "$SRC/$item" ] && run cp -R "$SRC/$item" "$dest/"
   done
   return 0
@@ -83,15 +84,15 @@ for t in $TARGETS; do
       d=$(base .gemini/extensions/canvas-ui .gemini/extensions/canvas-ui)
       place "$d"
       [ "$LINK" = 1 ] && { echo "  (--link: GEMINI.md and gemini-extension.json are not generated for linked installs)"; continue; }
-      run cp "$SRC/adapters/gemini/gemini-extension.json" "$d/gemini-extension.json"
-      fill "$SRC/adapters/gemini/GEMINI.md" "$d/GEMINI.md" "$d"
+      run cp "$REPO/adapters/gemini/gemini-extension.json" "$d/gemini-extension.json"
+      fill "$REPO/adapters/gemini/GEMINI.md" "$d/GEMINI.md" "$d"
       ;;
     cursor)
       [ -n "$PROJECT" ] || { echo "cursor needs --project DIR" >&2; exit 2; }
       d="$PROJECT/.cursor/skills/canvas-ui"
       place "$d"
       run mkdir -p "$PROJECT/.cursor/rules"
-      fill "$SRC/adapters/cursor/canvas-ui.mdc" "$PROJECT/.cursor/rules/canvas-ui.mdc" "$d"
+      fill "$REPO/adapters/cursor/canvas-ui.mdc" "$PROJECT/.cursor/rules/canvas-ui.mdc" "$d"
       ;;
   esac
 done

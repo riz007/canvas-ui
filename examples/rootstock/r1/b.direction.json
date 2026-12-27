@@ -4,7 +4,7 @@
   "northStar": "The roasting day is a clock: see where you are in it and what's next, at a glance from across the room.",
   "engine": {
     "kind": "material-setting",
-    "source": "The roaster's analogue dials \u2014 brass bezels on an enamel face \u2014 in a bright, warm roastery.",
+    "source": "The roaster's analogue dials: black numerals on pale green enamel, in a bright roastery.",
     "evidence": "The roaster watches dials all day; time and temperature are the language."
   },
   "tone": {
@@ -15,15 +15,15 @@
     "formality": 45,
     "_why": "Seen from 2 metres away: big, warm, legible."
   },
-  "skeleton": "Hero ring: the day's 6 roasts as arcs around a 07:30\u201310:00 clock, current arc glowing with elapsed time and temperature in the centre. Right: next roast card. Bottom strip: stock days-left as numbers.",
+  "skeleton": "Hero ring: the day's 6 roasts as arcs around a 07:30–10:00 clock, current arc glowing with elapsed time and temperature in the centre. Right: next roast card. Bottom strip: stock days-left as numbers.",
   "type": {
     "display": {
-      "family": "Fraunces",
+      "family": "Zilla Slab",
       "weight": 600,
       "weights": [
         400,
         600,
-        800
+        700
       ],
       "fallback": "serif"
     },
@@ -46,13 +46,13 @@
     "ratio": 1.33
   },
   "color": {
-    "bg": "#f3e9da",
-    "ink": "#2a1d14",
-    "accent": "#c96a1b",
+    "bg": "#dbe5df",
+    "ink": "#1c2621",
+    "accent": "#b94f14",
     "extra": {
-      "enamel": "#fffaf1"
+      "enamel": "#f7faf8"
     },
-    "from": "Toasted-bean brown on cream enamel; roast orange marks heat and the active roast."
+    "from": "The pale green enamel of old gauge faces; ember orange marks heat and the active roast."
   },
   "hero": "The clock ring of roasts.",
   "icons": "Phosphor duotone at 20px.",
@@ -60,6 +60,9 @@
   "traits": [
     "Day as a dial",
     "Readable from 2 m",
-    "Warm enamel"
-  ]
+    "Gauge enamel"
+  ],
+  "keeps": {
+    "statRow": "Live stock levels the roaster checks every morning, not marketing numbers."
+  }
 }

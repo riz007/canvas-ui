@@ -53,15 +53,15 @@ header nav a[aria-current] { background: var(--jute); color: var(--bg); }
 <section class="belt" aria-label="Today's roasts"><h2>TODAY'S DRUM <span id="beltmeta"></span></h2><div class="chips" id="chips"></div></section>
 <script src="content.js"></script>
 <script>
-document.getElementById("day").textContent = RS.day + " · roast day 2 of 3";
+document.getElementById("day").textContent = RS.day + ", roast day 2 of 3";
 const stock = RS.stock.map((s, i) => ({ ...s, days: Math.round((s.kg / s.perWeek) * 7), lot: `LOT ${["BR-24", "CO-17", "GT-09", "KE-31", "ET-02", "ID-11"][i]}` })).sort((a, b) => a.days - b.days);
 document.getElementById("sacks").innerHTML = stock.map((s) => `<div class="sack${s.days < 10 ? " low" : ""}">
   <div class="top"><span class="lot">${s.lot}</span>${s.days < 10 ? '<span class="flag">REORDER</span>' : ""}</div>
   <div><div class="days">${s.days}</div><span class="unit">DAYS LEFT</span></div>
-  <div><div class="name">${s.coffee}</div><div class="kg">${s.kg} kg · uses ${s.perWeek} kg/wk</div></div></div>`).join("");
+  <div><div class="name">${s.coffee}</div><div class="kg">${s.kg} kg, uses ${s.perWeek} a week</div></div></div>`).join("");
 const done = RS.roasts.filter((r) => r.status === "done").length;
-document.getElementById("beltmeta").textContent = `${done}/${RS.roasts.length} roasted · light → dark · ${RS.roasts.reduce((a, r) => a + r.orders, 0)} orders ride on these`;
-document.getElementById("chips").innerHTML = RS.roasts.map((r) => `<div class="chip ${r.status}"><div class="n">${String(r.n).padStart(2, "0")}</div><div class="c">${r.coffee}</div><div class="p">${r.profile} · ${r.kg} kg · ${r.start}</div><span class="o">${r.orders} ord</span></div>`).join("");
+document.getElementById("beltmeta").textContent = `${done}/${RS.roasts.length} roasted, light to dark. ${RS.roasts.reduce((a, r) => a + r.orders, 0)} orders ride on these`;
+document.getElementById("chips").innerHTML = RS.roasts.map((r) => `<div class="chip ${r.status}"><div class="n">${String(r.n).padStart(2, "0")}</div><div class="c">${r.coffee}</div><div class="p">${r.profile}, ${r.kg} kg at ${r.start}</div><span class="o">${r.orders} ord</span></div>`).join("");
 </script>
 </body>
 </html>

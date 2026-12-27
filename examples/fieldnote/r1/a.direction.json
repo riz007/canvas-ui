@@ -62,10 +62,10 @@
     "_relationship": "Display only for the page title and clip names; all metadata in mono at step-n1."
   },
   "color": {
-    "bg": "#f3f1ea",
-    "ink": "#1b1a17",
+    "bg": "#eceeef",
+    "ink": "#191b1d",
     "accent": "#e4572e",
-    "from": "The orange of a REC tally light — used only for 'playing' and the primary action, under 5% of the screen."
+    "from": "Cassette-shell gray; the orange of a REC tally light marks 'playing' and the primary action, under 5% of the screen."
   },
   "hero": "The waveform of the selected clip, drawn in ink at full width; no photography.",
   "icons": "Lucide at 1.5px stroke, square caps, 16px; transport controls are glyphs (▶ ■) in mono.",

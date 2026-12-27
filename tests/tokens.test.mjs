@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildTokens, contrast, googleFontsHref, hexToOklch, oklchToHex } from "../scripts/lib/tokens-core.js";
+import { buildTokens, contrast, googleFontsHref, hexToOklch, oklchToHex } from "../skills/canvas-ui/scripts/lib/tokens-core.js";
 
 const px = (rem) => parseFloat(rem) * 16;
 
